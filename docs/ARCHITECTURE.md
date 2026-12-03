@@ -21,6 +21,7 @@ Program.Main(args)
 | `WindowFocus` | Finds Hydra's top-level window and brings it to the front |
 | `StartupRegistrar` | `HKCU\…\Run` for HDL, and detection/backup of Hydra's own autostart |
 | `Installer` | Copy to `%LOCALAPPDATA%\Programs`, Start Menu shortcut, uninstall. The settings window exists only in the installed copy, so the Run entry always points there |
+| `Updater` | Settings window only. Reads where `github.com/…/releases/latest` redirects (no API rate limit), downloads `HDL-x.y.z-win-x64.zip`, checks the published SHA-256 and the exe's assembly version, renames the running exe to `HDL.exe.old` and copies the new one in place. The next start deletes `HDL.exe.old` |
 | `ConfigStore` / `Log` | `%APPDATA%\HydraDisplayLauncher\config.json`, `%LOCALAPPDATA%\HydraDisplayLauncher\hdl.log` |
 
 System dependencies used by the logic that matters are behind small interfaces (`IDisplaySource`, `IClock`, `IRegistry`), so the tests run without real displays, time or registry.
@@ -69,7 +70,7 @@ The result is logged as `focus=ok|fallback|failed`.
 
 | Decision | Why |
 |---|---|
-| .NET Framework 4.8 | Ships with Windows 10 1903+ and 11: a ~220 KB exe with nothing to install. .NET 8 self-contained is 60 MB+; Native AOT has no WinForms |
+| .NET Framework 4.8 | Ships with Windows 10 1903+ and 11: a ~240 KB exe with nothing to install. .NET 8 self-contained is 60 MB+; Native AOT has no WinForms |
 | No NuGet at runtime | `DataContractJsonSerializer` from the BCL; the only package is the build-time reference assemblies |
 | Run key, not Task Scheduler or a service | A service runs in session 0 and cannot show windows; a scheduled task is harder to set up without admin |
 | UI built in code, no `.Designer.cs` | Readable diffs, no designer dependency |

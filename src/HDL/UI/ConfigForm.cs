@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using HDL.Core;
 using HDL.Native;
@@ -39,8 +40,10 @@ namespace HDL.UI
         private OptionRow _rulePrimary, _ruleAny, _ruleOnly;
         private ChoicePicker _desktopMode;
         private NumberStepper _wait;
-        private ToggleSwitch _startup;
+        private ToggleSwitch _startup, _checkUpdates;
         private SettingRow _startupRow, _hydraRow;
+        private InfoBar _updateBar;
+        private FluentButton _updateButton;
         private FluentButton _test, _save;
         private Label _status;
 
@@ -59,6 +62,7 @@ namespace HDL.UI
                 RefreshDisplays();
             };
             Activated += (s, e) => UpdateHydraAutostartWarning();
+            Shown += (s, e) => CheckForUpdates();
         }
 
         // ───────────────────────────── layout ─────────────────────────────
@@ -100,7 +104,7 @@ namespace HDL.UI
             _stack = new VStack { Dock = DockStyle.Top, Padding = t.S(20, 16, 20, 16) };
 
             // Hydra autostart conflict
-            _conflict = new InfoBar(Strings.HydraAutostartTitle, Strings.HydraAutostartText,
+            _conflict = new InfoBar(InfoBarKind.Warning, Strings.HydraAutostartTitle, Strings.HydraAutostartText,
                 new FluentButton(Strings.DisableHydraAutostart, ButtonKind.Standard, (s, e) => DisableHydraAutostart()))
             { Margin = t.S(0, 0, 0, 12), Visible = false };
 
@@ -133,12 +137,15 @@ namespace HDL.UI
             _startup.CheckedChanged += (s, e) => OnChanged();
             _desktopMode.AccessibleName = Strings.DesktopModeLabel;
             _startupRow = new SettingRow(Strings.StartWithWindows, Strings.StartupHint, _startup);
+            _checkUpdates = new ToggleSwitch { AccessibleName = Strings.CheckUpdatesLabel };
+            _checkUpdates.CheckedChanged += (s, e) => OnChanged();
             _hydraRow = new SettingRow(Strings.HydraLabel, "", new FluentButton(Strings.Browse, ButtonKind.Standard, (s, e) => BrowseHydra())) { PathEllipsis = true };
             behavior.Controls.AddRange(new Control[]
             {
                 new SettingRow(Strings.DesktopModeLabel, Strings.DesktopModeHint, _desktopMode),
                 new SettingRow(Strings.WaitLabel, Strings.WaitHint, _wait),
                 _startupRow,
+                new SettingRow(Strings.CheckUpdatesLabel, Strings.CheckUpdatesHint, _checkUpdates),
                 _hydraRow,
             });
             var hydraTip = new Note(Strings.HydraTip) { Margin = t.S(0, 8, 0, 0) };
@@ -193,13 +200,22 @@ namespace HDL.UI
         {
             base.OnLoad(e);
             _theme.ApplyScrollbars(_scroll);
+            FitHeightToContent();
+            CenterToScreen();
+        }
+
+        /// <summary>Tall enough for everything, as long as it fits the screen; past that, it scrolls.</summary>
+        private void FitHeightToContent(bool growOnly = false)
+        {
             _stack.PerformLayout();
-            // Open tall enough for everything, as long as it fits the screen; past that, it scrolls.
             int footer = ClientSize.Height - _scroll.Height;
             int wanted = _stack.HeightForWidth(_scroll.ClientSize.Width) + footer;
-            int max = Screen.FromControl(this).WorkingArea.Height - (Height - ClientSize.Height) - _theme.S(40);
-            ClientSize = new Size(ClientSize.Width, Math.Max(MinimumSize.Height - (Height - ClientSize.Height), Math.Min(wanted, max)));
-            CenterToScreen();
+            var work = Screen.FromControl(this).WorkingArea;
+            int max = work.Bottom - Top - (Height - ClientSize.Height) - _theme.S(20);
+            if (!growOnly) max = work.Height - (Height - ClientSize.Height) - _theme.S(40);
+            int height = Math.Max(MinimumSize.Height - (Height - ClientSize.Height), Math.Min(wanted, max));
+            if (growOnly && height <= ClientSize.Height) return;
+            ClientSize = new Size(ClientSize.Width, height);
         }
 
         protected override void WndProc(ref Message m)
@@ -230,6 +246,7 @@ namespace HDL.UI
 
             var entry = _registrar.GetHdlEntry();
             _startup.Checked = entry != null || firstRun;
+            _checkUpdates.Checked = _config.CheckForUpdates;
             _loading = false;
 
             RefreshDisplays();
@@ -244,6 +261,7 @@ namespace HDL.UI
             _config.Rule = _ruleAny.Checked ? Rule.AnyBigPictureActive : _ruleOnly.Checked ? Rule.OnlyBigPictureActive : Rule.PrimaryIsBigPicture;
             _config.DesktopMode = (DesktopMode)Math.Max(0, _desktopMode.SelectedIndex);
             _config.Timing.DetectTimeoutMs = _wait.Value * 1000;
+            _config.CheckForUpdates = _checkUpdates.Checked;
         }
 
         private void OnChanged()
@@ -472,6 +490,78 @@ namespace HDL.UI
                         : string.Format(Strings.TestFailed, code);
                 }));
             });
+        }
+
+        /// <summary>Asks GitHub in the background; shows the update bar only when a newer version exists.</summary>
+        private async void CheckForUpdates()
+        {
+            if (!_config.CheckForUpdates) return;
+            var current = Updater.ParseVersion(Program.Version);
+            var latest = await Task.Run(() => Updater.CheckLatest());
+            if (IsDisposed || latest == null || !Updater.IsNewer(latest.Version, current)) return;
+            ShowUpdateBar(latest, current);
+        }
+
+        private void ShowUpdateBar(ReleaseInfo release, Version current)
+        {
+            _updateButton = new FluentButton(Strings.Update, ButtonKind.Accent, (s, e) => UpdateNow(release));
+            var whatsNew = new FluentButton(Strings.WhatsNew, ButtonKind.Link, (s, e) => OpenUrl(release.PageUrl));
+            _updateBar = new InfoBar(InfoBarKind.Info,
+                string.Format(Strings.UpdateAvailableTitle, release.Version.ToString(3)),
+                string.Format(Strings.UpdateAvailableText, current?.ToString(3) ?? Program.Version),
+                _updateButton, whatsNew)
+            { Margin = _theme.S(0, 0, 0, 12) };
+            _stack.Controls.Add(_updateBar);
+            _stack.Controls.SetChildIndex(_updateBar, 0);
+            // Make room for the bar without moving the window, if the screen allows it.
+            if (WindowState == FormWindowState.Normal) FitHeightToContent(growOnly: true);
+            else _stack.PerformLayout();
+            _scroll.AutoScrollPosition = Point.Empty;
+        }
+
+        /// <summary>Downloads and verifies the release, swaps the installed exe and reopens from it.</summary>
+        private async void UpdateNow(ReleaseInfo release)
+        {
+            if (_dirty)
+            {
+                var answer = MessageBox.Show(this, Strings.AskSaveBeforeUpdate, Strings.AppTitle, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (answer == DialogResult.Cancel || (answer == DialogResult.Yes && !Save())) return;
+            }
+
+            _updateButton.Enabled = false;
+            _updateButton.Text = Strings.Updating;
+            UseWaitCursor = true;
+            Log.Info($"update: {Program.Version} -> {release.Version.ToString(3)}");
+            try
+            {
+                var exe = await Task.Run(() => Updater.Download(release));
+                try { Updater.Swap(AppPaths.InstalledExe, exe); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    throw new UpdateException(Strings.UpdateErrReplace, ex);
+                }
+                Log.Info($"update: installed {release.Version.ToString(3)}, restarting");
+                _dirty = false; // saved or discarded above
+                Process.Start(new ProcessStartInfo(AppPaths.InstalledExe) { UseShellExecute = false })?.Dispose();
+                Close();
+            }
+            catch (Exception ex)
+            {
+                // UpdateException carries a message for the user; anything else is unexpected but must not crash the window.
+                Log.Error("update failed: " + ex.Message + (ex.InnerException != null ? " (" + ex.InnerException.Message + ")" : ""));
+                UseWaitCursor = false;
+                _updateButton.Text = Strings.Update;
+                _updateButton.Enabled = true;
+                if (MessageBox.Show(this, string.Format(Strings.UpdateFailed, ex.Message), Strings.AppTitle,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                    OpenUrl(release.PageUrl);
+            }
+        }
+
+        private static void OpenUrl(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
+            catch (Exception ex) { Log.Warn("open url: " + ex.Message); }
         }
 
         private void OpenLog()

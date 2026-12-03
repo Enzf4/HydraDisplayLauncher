@@ -26,6 +26,7 @@ namespace HDL.Core
         [DataMember(Name = "displays", Order = 5)] public List<SavedDisplay> Displays;
         [DataMember(Name = "backup", Order = 6)] public BackupConfig Backup;
         [DataMember(Name = "logLevel", Order = 7)] public string LogLevel;
+        [DataMember(Name = "checkForUpdates", Order = 8)] public bool CheckForUpdates;
 
         public AppConfig() => SetDefaults();
 
@@ -41,6 +42,7 @@ namespace HDL.Core
             Displays = new List<SavedDisplay>();
             Backup = new BackupConfig();
             LogLevel = "info";
+            CheckForUpdates = true;
         }
 
         public Rule Rule

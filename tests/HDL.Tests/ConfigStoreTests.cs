@@ -68,6 +68,19 @@ namespace HDL.Tests
         }
 
         [Fact]
+        public void CheckForUpdates_IsOnByDefault_AndRoundTripsOff()
+        {
+            Assert.True(new AppConfig().CheckForUpdates);
+            Assert.True(ConfigStore.Deserialize("{\"version\":1}").CheckForUpdates);
+
+            var config = D.Config();
+            config.CheckForUpdates = false;
+            var json = ConfigStore.Serialize(config);
+            Assert.Contains("\"checkForUpdates\":false", System.Text.RegularExpressions.Regex.Replace(json, @"\s", ""));
+            Assert.False(ConfigStore.Deserialize(json).CheckForUpdates);
+        }
+
+        [Fact]
         public void OutOfRangeValues_AreClamped()
         {
             var config = ConfigStore.Deserialize(

@@ -23,7 +23,7 @@
 
 A PC connected to both a TV and a monitor needs different things at logon. On the TV, [Hydra Launcher](https://github.com/hydralauncher/hydra) should open in Big Picture, in front, ready for the controller. On the monitor, it should stay in the tray. Hydra's own "start with Windows" option cannot tell the two apart.
 
-HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 220 KB. No admin rights, no runtime to install, no background process. The settings window is in English and Portuguese (Brasil), with light and dark themes.
+HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 240 KB. No admin rights, no runtime to install, no background process. The settings window is in English and Portuguese (Brasil), with light and dark themes.
 
 Independent project. Not affiliated with or endorsed by the Hydra Launcher team.
 
@@ -59,7 +59,7 @@ To verify the download:
 
 The result must match the `.sha256` file published with the release.
 
-**Update:** close HDL, run the new `HDL.exe` and click **Update**. Settings and the **Start with Windows** choice are kept.
+**Update:** when a new version is out, the settings window shows it at the top. **Update** downloads it from the release, checks it against the published SHA-256, replaces `HDL.exe` and reopens the window. Settings and the **Start with Windows** choice are kept. The check runs only when the settings window opens, never at logon, and can be turned off under **Behavior → Check for updates**. Versions before 1.3.0 do not check: update them by hand, by running the new `HDL.exe` and clicking **Update**.
 
 **Uninstall:** open HDL and click **Uninstall**. Everything in the table below is removed, and HDL offers to restore Hydra's own autostart.
 
@@ -131,7 +131,8 @@ Everything is editable in the window. Advanced values live in `%APPDATA%\HydraDi
     { "hardwareId": "GSM5B7F", "friendlyName": "LG TV SSCR2", "bigPicture": true },
     { "hardwareId": "DEL41F2", "friendlyName": "DELL U2422H", "bigPicture": false }
   ],
-  "logLevel": "info"
+  "logLevel": "info",
+  "checkForUpdates": true
 }
 ```
 
@@ -145,6 +146,7 @@ Everything is editable in the window. Advanced values live in `%APPDATA%\HydraDi
 | `focusRetry` | true | | Bring Big Picture to the front again after 3 s |
 | `fastDesktop` | false | | Decide Desktop immediately when no display is HDMI. Off by default because HDMI monitors exist |
 | `logLevel` | info | debug · info · warn · error | `debug` logs every display reading |
+| `checkForUpdates` | true | | Ask GitHub for a newer version when the settings window opens |
 
 Unknown keys are ignored. Out-of-range values are clamped. An unreadable file is moved to `config.bad.json` and replaced with defaults.
 
@@ -164,6 +166,7 @@ The log records one line per boot with the decision and the reason:
 | On the TV, HDL chose Desktop | The TV came up after the timeout. Check `waited=` in the log and raise **Wait for the TV** or `initialDelayMs`. |
 | Big Picture opens behind other windows | Check `focus=` in the log. Keep `focusRetry` on, or delay the startup app that takes the focus. |
 | Two identical displays | They share a hardware ID, so HDL tells them apart by port. Check them again after changing cables. |
+| **Update** fails | GitHub could not be reached, or the download did not match the published checksum. HDL is left unchanged. Answer **Yes** to open the release page and update by hand. |
 | `exit=3` in the log | Hydra was not found. Select `Hydra.exe` with **Change…**. Always required for portable Hydra. |
 
 ## Building
