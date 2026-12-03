@@ -35,7 +35,7 @@ Hydra's own "start with Windows" option can't tell the two apart. HDL can.
 
 ## Features
 
-- **One tiny `.exe`** (~130 KB). No installer required, no runtime to install, nothing running in the background: it runs at logon, decides, launches Hydra and exits.
+- **One tiny `.exe`** (~180 KB). No installer required, no runtime to install, nothing running in the background: it runs at logon, decides, launches Hydra and exits.
 - **No admin rights.** Everything lives in `HKCU` and your user folders.
 - **Waits for the TV.** HDMI TVs often appear a few seconds after logon; HDL polls for up to 12 s (configurable) before deciding.
 - **Reliable focus.** Works around Windows' focus-stealing protection so Big Picture actually ends up in front, and tries again if Discord/Steam grab the focus.
@@ -268,7 +268,7 @@ src/HDL/
 └─ UI/                        settings window (WinForms, built in code)
 tests/HDL.Tests/              xUnit: rules, timing loop, locator, registry, config, struct layout
 docs/                         architecture and the manual hardware test plan
-tools/make_icon.py            redraws the icon (Pillow + Inter Display font)
+art/icon.png                  icon artwork (tools/make_icon.py builds icon.ico from it)
 ```
 
 Releases are built by [GitHub Actions](.github/workflows/build.yml): pushing a `vX.Y.Z` tag builds, tests and publishes `HDL-X.Y.Z-win-x64.zip` with its SHA-256.
