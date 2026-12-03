@@ -1,0 +1,32 @@
+name: Bug report / Relatar um problema
+description: Something did not work as expected. / Algo não funcionou como esperado.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: What did you expect, and what happened instead? / O que você esperava e o que aconteceu?
+    validations:
+      required: true
+  - type: textarea
+    id: displays
+    attributes:
+      label: Displays / Telas
+      description: Output of `HDL.exe --list-displays | more` (cmd) and which display you marked. / Saída do comando e quais telas você marcou.
+      render: json
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The lines of `%LOCALAPPDATA%\HydraDisplayLauncher\hdl.log` from the boot that failed ([Open log] in HDL). / As linhas do log do boot que falhou.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / Versões
+      placeholder: HDL 1.0.0, Hydra 3.x, Windows 11 24H2
+    validations:
+      required: true
