@@ -14,19 +14,25 @@ namespace HDL.Core
 
         public static string AppTitle => "Hydra Display Launcher";
 
+        // Status card
+        public static string StatusWouldOpen => T("If Windows started now, Hydra would open", "Se o Windows iniciasse agora, o Hydra abriria");
+        public static string StatusWouldNot => T("If Windows started now, Hydra", "Se o Windows iniciasse agora, o Hydra");
+        public static string StatusBigPicture => T("In Big Picture", "Em Big Picture");
+        public static string StatusTray => T("In the tray", "Na bandeja");
+        public static string StatusTaskbar => T("Minimized", "Minimizado");
+        public static string StatusClosed => T("Would not open", "Não abriria");
+
         // Displays
-        public static string DisplaysHeader => T("Connected displays", "Telas conectadas agora");
-        public static string Refresh => T("↻ Refresh", "↻ Atualizar");
-        public static string ColDisplay => T("Display", "Tela");
-        public static string ColConnector => T("Connection", "Conexão");
-        public static string ColResolution => T("Resolution", "Resolução");
-        public static string ColStatus => "Status";
-        public static string StatusPrimary => T("★ primary", "★ principal");
-        public static string StatusDisconnected => T("not connected", "desconectada");
+        public static string DisplaysHeader => T("Displays", "Telas");
         public static string DisplaysHint => T(
-            "Check the displays that should open Hydra in Big Picture. Grey ones are saved but not connected now.",
-            "Marque as telas que devem abrir o Hydra em Big Picture. As cinzas estão salvas, mas desconectadas agora.");
+            "Check the ones that should open Hydra in Big Picture",
+            "Marque as que devem abrir o Hydra em Big Picture");
+        public static string StatusPrimary => T("Primary", "Principal");
+        public static string StatusConnected => T("connected", "conectada");
+        public static string StatusDisconnected => T("not connected", "desconectada");
+        public static string NoDisplays => T("No display found.", "Nenhuma tela encontrada.");
         public static string Forget => T("Forget", "Esquecer");
+        public static string ForgetTip => T("Remove this display from the list", "Remover esta tela da lista");
         public static string IdenticalDisplays => T(
             "Two identical displays are told apart by their port: re-check them if you change cables.",
             "Duas telas idênticas são diferenciadas pela porta: confira de novo se trocar os cabos.");
@@ -43,47 +49,52 @@ namespace HDL.Core
         }
 
         // Rule
-        public static string RuleGroup => T("Rule", "Regra");
-        public static string RulePrimary => T("Primary display is checked", "Tela principal é marcada");
-        public static string RuleAny => T("Any checked display is active", "Qualquer tela marcada ativa");
-        public static string RuleOnly => T("Only checked displays are active", "Só telas marcadas ativas");
+        public static string RuleGroup => T("When to open in Big Picture", "Quando abrir em Big Picture");
+        public static string RulePrimary => T("When a checked TV is the primary display", "Quando uma TV marcada for a tela principal");
+        public static string RuleAny => T("Whenever a checked TV is on", "Sempre que uma TV marcada estiver ligada");
+        public static string RuleOnly => T("Only when every active display is checked", "Só quando todas as telas ligadas forem marcadas");
         public static string RulePrimaryTip => T(
-            "TV and monitor both on: the display Windows chose as primary decides.",
-            "TV e monitor ligados ao mesmo tempo: vale a tela que o Windows escolheu como principal.");
+            "With TV and monitor both on, the display Windows chose as primary decides.",
+            "Com TV e monitor ligados, vale a tela que o Windows escolheu como principal.");
         public static string RuleAnyTip => T(
-            "Big Picture whenever a checked display is on (TV alone or mirrored).",
-            "Big Picture sempre que uma tela marcada estiver ligada (TV sozinha ou espelhada).");
+            "Also when the TV is mirrored or a second screen.",
+            "Vale também com a TV espelhada ou como segunda tela.");
         public static string RuleOnlyTip => T(
-            "Big Picture only when every active display is checked. Avoids false positives with the TV as a second screen.",
-            "Big Picture só quando todas as telas ativas são marcadas. Evita falso positivo com a TV como 2ª tela.");
+            "Avoids Big Picture with the TV as the monitor's second screen.",
+            "Evita Big Picture com a TV como segunda tela do monitor.");
 
-        // Options
-        public static string DesktopModeLabel => T("On the monitor, open Hydra:", "No monitor, abrir Hydra:");
+        // Behavior
+        public static string BehaviorHeader => T("Behavior", "Comportamento");
+        public static string DesktopModeLabel => T("On the monitor, open Hydra", "No monitor, abrir o Hydra");
+        public static string DesktopModeHint => T("When the decision is the desktop", "Quando a decisão for área de trabalho");
         public static string DesktopTray => T("In the tray (hidden)", "Na bandeja (oculto)");
         public static string DesktopTaskbar => T("Minimized to the taskbar", "Minimizado na barra de tarefas");
         public static string DesktopNone => T("Don't open it", "Não abrir");
-        public static string WaitLabel => T("Wait for the TV up to:", "Esperar a TV por até:");
-        public static string Seconds => "s";
-        public static string HydraLabel => "Hydra:";
-        public static string Browse => T("Browse…", "Procurar…");
-        public static string HydraNotFound => T("(not found — click Browse…)", "(não encontrado — clique em Procurar…)");
+        public static string WaitLabel => T("Wait for the TV", "Esperar a TV ligar");
+        public static string WaitHint => T("Longest wait after logon for the TV to show up", "Tempo máximo após o login para a TV aparecer");
+        public static string Seconds => T("seconds", "segundos");
+        public static string HydraLabel => "Hydra";
+        public static string Browse => T("Change…", "Alterar…");
+        public static string HydraNotFound => T("Not found. Click Change… to choose Hydra.exe.", "Não encontrado. Clique em Alterar… para escolher o Hydra.exe.");
         public static string ExeFilter => T("Hydra|Hydra.exe|Programs|*.exe", "Hydra|Hydra.exe|Programas|*.exe");
+        public static string StartWithWindows => T("Start with Windows", "Iniciar com o Windows");
+        public static string StartupHint => T("Without it, HDL does nothing at logon", "Sem isso, o HDL não age no login");
+        public static string On => T("On", "Ativado");
+        public static string Off => T("Off", "Desativado");
+        public static string DisabledInTaskManager => T(
+            "It is turned off in Task Manager; saving turns it back on.",
+            "Está desativado no Gerenciador de Tarefas; salvar reativa.");
+        public static string HydraTip => T(
+            "Keep Hydra's own \"start in Big Picture\" option off. HDL decides that.",
+            "Deixe desligada a opção do Hydra de iniciar em Big Picture. Quem decide é o HDL.");
 
-        // Autostart
-        public static string HydraAutostartWarning => T(
-            "⚠ Hydra is set to start by itself. This stops HDL from working.",
-            "⚠ O Hydra está configurado para iniciar sozinho. Isso impede o HDL de funcionar.");
+        // Hydra autostart conflict
+        public static string HydraAutostartTitle => T("Hydra is set to start by itself.", "O Hydra está configurado para iniciar sozinho.");
+        public static string HydraAutostartText => T("This stops HDL from working.", "Isso impede o HDL de funcionar.");
         public static string DisableHydraAutostart => T("Disable Hydra autostart", "Desativar autostart do Hydra");
         public static string HydraAutostartDisabled => T(
             "Done. Also turn off the option to start Hydra with the system in Hydra's settings, or Hydra adds it back.",
             "Pronto. Desligue também, nas configurações do Hydra, a opção de iniciar com o sistema, senão ele recria a entrada.");
-        public static string HydraTip => T(
-            "Tip: keep Hydra's own \"start in Big Picture\" option off — HDL decides that.",
-            "Dica: deixe desligada a opção do Hydra de iniciar em Big Picture — quem decide é o HDL.");
-        public static string StartWithWindows => T("Start with Windows", "Iniciar com o Windows");
-        public static string DisabledInTaskManager => T(
-            "It is turned off in Task Manager; saving turns it back on.",
-            "Está desativado no Gerenciador de Tarefas; salvar reativa.");
 
         // Install screen
         public static string InstallIntro => T(
@@ -102,16 +113,18 @@ namespace HDL.Core
             "Could not copy HDL. If the installed copy is open, close it and try again.",
             "Não foi possível copiar o HDL. Se a cópia instalada estiver aberta, feche-a e tente de novo.");
 
-        // Preview & actions
-        public static string PreviewPrefix => T("Right now it would be:", "Agora seria:");
-        public static string ModeBigPicture => "BIG PICTURE";
-        public static string ModeDesktop => T("DESKTOP", "ÁREA DE TRABALHO");
+        // Actions
+        public static string ModeBigPicture => "Big Picture";
+        public static string ModeDesktop => T("desktop", "área de trabalho");
         public static string TestNow => T("Test now", "Testar agora");
         public static string Testing => T("Testing…", "Testando…");
+        public static string TestDone => T("Test done: {0} ✓", "Teste concluído: {0} ✓");
+        public static string TestFailed => T("Test failed (code {0}). See the log.", "O teste falhou (código {0}). Veja o log.");
         public static string OpenLog => T("Open log", "Abrir log");
-        public static string Uninstall => T("Uninstall", "Desinstalar");
+        public static string Uninstall => T("Uninstall…", "Desinstalar…");
         public static string Save => T("Save", "Salvar");
         public static string Saved => T("Saved ✓", "Salvo ✓");
+        public static string Unsaved => T("Unsaved changes", "Alterações não salvas");
         public static string NoLogYet => T("There is no log yet.", "Ainda não há log.");
         public static string ChooseHydraFirst => T("Choose Hydra.exe first.", "Escolha o Hydra.exe primeiro.");
         public static string AskSave => T("Save your changes?", "Salvar as alterações?");

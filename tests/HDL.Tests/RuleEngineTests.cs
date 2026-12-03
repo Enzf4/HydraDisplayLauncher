@@ -4,6 +4,7 @@ using Xunit;
 
 namespace HDL.Tests
 {
+    [Collection("Strings")]
     public class RuleEngineTests
     {
         public RuleEngineTests() => Strings.Portuguese = false;
