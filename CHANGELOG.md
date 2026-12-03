@@ -2,6 +2,16 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-03
+
+### Added
+- Update check. When the settings window opens, HDL asks GitHub for the latest release and, if it is newer, shows a bar at the top with **Update** and **What's new**. **Update** downloads the release zip, checks it against the published SHA-256 and the version it announces, replaces `HDL.exe` and reopens the window. Settings and the **Start with Windows** choice are kept; a failed update leaves HDL unchanged.
+- **Check for updates** switch under **Behavior**, saved as `checkForUpdates` in `config.json` (on by default).
+
+### Notes
+- The check never runs at logon and sends nothing but the request itself. It reads where `github.com/…/releases/latest` redirects, so it is not subject to the GitHub API's hourly limit.
+- Versions before 1.3.0 have no update check: install this one by hand once.
+
 ## [1.2.0] - 2026-12-03
 
 ### Changed
@@ -49,6 +59,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - CLI: `--startup`, `--dry-run`, `--list-displays`, `--force`.
 - Log with rotation; CI build, tests and release on tags.
 
+[1.3.0]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.2.0
 [1.1.1]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.1.0
