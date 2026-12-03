@@ -35,7 +35,7 @@ A opção "iniciar com o Windows" do próprio Hydra não distingue as duas situa
 
 ## Recursos
 
-- **Um `.exe` minúsculo** (~100 KB). Sem instalador obrigatório, sem runtime para instalar, nada rodando em segundo plano: ele roda no login, decide, abre o Hydra e fecha.
+- **Um `.exe` minúsculo** (~130 KB). Sem instalador obrigatório, sem runtime para instalar, nada rodando em segundo plano: ele roda no login, decide, abre o Hydra e fecha.
 - **Sem privilégio de administrador.** Tudo fica em `HKCU` e nas pastas do seu usuário.
 - **Espera a TV.** TVs pelo HDMI costumam aparecer alguns segundos depois do login; o HDL verifica por até 12 s (configurável) antes de decidir.
 - **Foco confiável.** Contorna a proteção do Windows contra roubo de foco para o Big Picture ficar mesmo na frente, e tenta de novo se o Discord ou a Steam pegarem o foco.
@@ -268,6 +268,7 @@ src/HDL/
 └─ UI/                        janela de configuração (WinForms, montada em código)
 tests/HDL.Tests/              xUnit: regras, loop de espera, localizador, registro, config, layout das structs
 docs/                         arquitetura e plano de testes manuais no hardware
+tools/make_icon.py            redesenha o ícone (Pillow)
 ```
 
 As releases são geradas pelo [GitHub Actions](.github/workflows/build.yml): uma tag `vX.Y.Z` compila, testa e publica `HDL-X.Y.Z-win-x64.zip` com o SHA-256.
