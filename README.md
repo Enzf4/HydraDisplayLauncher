@@ -19,6 +19,10 @@
   <sub><a href="README.pt-BR.md">Português (Brasil)</a></sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="716" alt="Hydra Display Launcher settings window">
+</p>
+
 ---
 
 A PC connected to both a TV and a monitor needs different things at logon. On the TV, [Hydra Launcher](https://github.com/hydralauncher/hydra) should open in Big Picture, in front, ready for the controller. On the monitor, it should stay in the tray. Hydra's own "start with Windows" option cannot tell the two apart.
@@ -26,6 +30,36 @@ A PC connected to both a TV and a monitor needs different things at logon. On th
 HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 240 KB. No admin rights, no runtime to install, no background process. The settings window is in English and Portuguese (Brasil), with light and dark themes.
 
 Independent project. Not affiliated with or endorsed by the Hydra Launcher team.
+
+## Features
+
+### Detection
+
+- Identifies displays by their EDID hardware ID, not by port or display number.
+- Waits for HDMI TVs that appear seconds after logon, up to a configurable limit.
+- Three [rules](#rules) for setups where the TV and the monitor are on at the same time.
+- Tells two identical displays apart by the port they use.
+
+### Launch
+
+- Big Picture opens in front, past Windows' focus-stealing protection, and is brought back once if another app takes the focus.
+- On the monitor, Hydra starts in the tray, minimized, or not at all.
+- An already open Hydra is switched to Big Picture on the TV and left alone on the monitor.
+- Detects Hydra's own autostart, which would conflict, and turns it off in one click.
+
+### Settings window
+
+- Shows what Hydra would open if Windows started now, and updates as settings change.
+- **Test now** runs the logon flow on demand.
+- Remembers displays that are off, so the TV does not need to be on to change its settings.
+- Light and dark themes that follow Windows. English and Portuguese (Brasil).
+
+### Install and updates
+
+- Per-user install. No admin rights, no runtime, no background process.
+- Updates in one click from the settings window, checked against the published SHA-256.
+- Never touches the network at logon.
+- **Uninstall** removes every file and registry value HDL created.
 
 ## How it works
 
@@ -185,7 +219,7 @@ src/HDL/
 ├─ Native/        P/Invoke: CCD display API, user32
 └─ UI/            settings window (WinForms, built in code)
 tests/HDL.Tests/  xUnit: rules, timing loop, locator, registry, config, struct layout
-docs/             architecture and the manual hardware test plan
+docs/             architecture, manual hardware test plan, images
 ```
 
 Pushing a `vX.Y.Z` tag makes [GitHub Actions](.github/workflows/build.yml) build, test and publish `HDL-X.Y.Z-win-x64.zip` with its SHA-256.

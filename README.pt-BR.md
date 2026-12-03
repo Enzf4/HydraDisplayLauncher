@@ -19,6 +19,10 @@
   <sub><a href="README.md">English</a></sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.pt-BR.png" width="716" alt="Janela de configuração do Hydra Display Launcher">
+</p>
+
 ---
 
 Um PC ligado a uma TV e a um monitor precisa de coisas diferentes no login. Na TV, o [Hydra Launcher](https://github.com/hydralauncher/hydra) deve abrir em Big Picture, na frente, pronto para o controle. No monitor, deve ficar na bandeja. A opção "iniciar com o Windows" do próprio Hydra não distingue as duas situações.
@@ -26,6 +30,36 @@ Um PC ligado a uma TV e a um monitor precisa de coisas diferentes no login. Na T
 O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 240 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano. A janela de configuração está em português (Brasil) e inglês, com tema claro e escuro.
 
 Projeto independente. Sem afiliação com a equipe do Hydra Launcher, nem endosso dela.
+
+## Recursos
+
+### Detecção
+
+- Identifica as telas pelo ID de hardware do EDID, não pela porta nem pelo número da tela.
+- Espera as TVs pelo HDMI que aparecem segundos depois do login, até um limite configurável.
+- Três [regras](#regras) para quando a TV e o monitor ficam ligados ao mesmo tempo.
+- Distingue duas telas idênticas pela porta que usam.
+
+### Abertura
+
+- O Big Picture abre na frente, contornando a proteção do Windows contra roubo de foco, e volta para a frente uma vez se outro app pegar o foco.
+- No monitor, o Hydra inicia na bandeja, minimizado ou não inicia.
+- Um Hydra já aberto passa para o Big Picture na TV e não é alterado no monitor.
+- Detecta a inicialização automática do próprio Hydra, que entraria em conflito, e a desativa com um clique.
+
+### Janela de configuração
+
+- Mostra o que o Hydra abriria se o Windows iniciasse agora e atualiza conforme as opções mudam.
+- **Testar agora** executa o fluxo do login na hora.
+- Guarda as telas desligadas, então a TV não precisa estar ligada para mudar as opções dela.
+- Tema claro e escuro conforme o Windows. Português (Brasil) e inglês.
+
+### Instalação e atualizações
+
+- Instalação por usuário. Sem privilégio de administrador, sem runtime, sem processo em segundo plano.
+- Atualiza com um clique na janela de configuração, conferindo o SHA-256 publicado.
+- Nunca acessa a rede no login.
+- **Desinstalar** remove todos os arquivos e valores de registro que o HDL criou.
 
 ## Como funciona
 
@@ -185,7 +219,7 @@ src/HDL/
 ├─ Native/        P/Invoke: API de telas (CCD), user32
 └─ UI/            janela de configuração (WinForms, montada em código)
 tests/HDL.Tests/  xUnit: regras, loop de espera, localizador, registro, config, layout das structs
-docs/             arquitetura e plano de testes manuais no hardware
+docs/             arquitetura, plano de testes manuais no hardware, imagens
 ```
 
 Uma tag `vX.Y.Z` faz o [GitHub Actions](.github/workflows/build.yml) compilar, testar e publicar `HDL-X.Y.Z-win-x64.zip` com o SHA-256.
