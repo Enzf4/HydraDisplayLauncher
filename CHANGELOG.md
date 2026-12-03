@@ -2,7 +2,7 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-03
 
 ### Changed
 - New dark-mode icon: a 3D TV in perspective with "HDL" on the screen. The artwork lives in `art/icon.png`; `tools/make_icon.py` builds `icon.ico` from it.
@@ -21,4 +21,5 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - CLI: `--startup`, `--dry-run`, `--list-displays`, `--force`.
 - Log with rotation; CI build, tests and release on tags.
 
+[1.0.1]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.0.0
