@@ -188,12 +188,6 @@ docs/             arquitetura e plano de testes manuais no hardware
 
 Uma tag `vX.Y.Z` faz o [GitHub Actions](.github/workflows/build.yml) compilar, testar e publicar `HDL-X.Y.Z-win-x64.zip` com o SHA-256.
 
-## Roadmap
-
-- **v2:** reagir à troca de tela com o PC já ligado (hot-plug). Hoje o HDL decide apenas no login.
-- Outros launchers, como o Steam Big Picture e o Playnite. A arquitetura já permite.
-- Pacote no `winget`.
-
 ## Contribuição
 
 Veja o [CONTRIBUTING.md](CONTRIBUTING.md). Relatos de bug devem incluir o log e a saída do `--list-displays`.
