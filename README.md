@@ -23,7 +23,7 @@
 
 A PC connected to both a TV and a monitor needs different things at logon. On the TV, [Hydra Launcher](https://github.com/hydralauncher/hydra) should open in Big Picture, in front, ready for the controller. On the monitor, it should stay in the tray. Hydra's own "start with Windows" option cannot tell the two apart.
 
-HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 180 KB. No admin rights, no runtime to install, no background process.
+HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 180 KB. No admin rights, no runtime to install, no background process. The settings window is in English and Portuguese (Brasil), with light and dark themes.
 
 Independent project. Not affiliated with or endorsed by the Hydra Launcher team.
 
@@ -187,6 +187,12 @@ docs/             architecture and the manual hardware test plan
 ```
 
 Pushing a `vX.Y.Z` tag makes [GitHub Actions](.github/workflows/build.yml) build, test and publish `HDL-X.Y.Z-win-x64.zip` with its SHA-256.
+
+## Roadmap
+
+- **v2:** react when the display changes with the PC already on (hot-plug). Today HDL decides only at logon.
+- Other launchers, such as Steam Big Picture and Playnite. The architecture already allows it.
+- A `winget` package.
 
 ## Contributing
 

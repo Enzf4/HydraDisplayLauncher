@@ -23,7 +23,7 @@
 
 Um PC ligado a uma TV e a um monitor precisa de coisas diferentes no login. Na TV, o [Hydra Launcher](https://github.com/hydralauncher/hydra) deve abrir em Big Picture, na frente, pronto para o controle. No monitor, deve ficar na bandeja. A opção "iniciar com o Windows" do próprio Hydra não distingue as duas situações.
 
-O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 180 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano.
+O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 180 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano. A janela de configuração está em português (Brasil) e inglês, com tema claro e escuro.
 
 Projeto independente. Sem afiliação com a equipe do Hydra Launcher, nem endosso dela.
 
@@ -187,6 +187,12 @@ docs/             arquitetura e plano de testes manuais no hardware
 ```
 
 Uma tag `vX.Y.Z` faz o [GitHub Actions](.github/workflows/build.yml) compilar, testar e publicar `HDL-X.Y.Z-win-x64.zip` com o SHA-256.
+
+## Roadmap
+
+- **v2:** reagir à troca de tela com o PC já ligado (hot-plug). Hoje o HDL decide apenas no login.
+- Outros launchers, como o Steam Big Picture e o Playnite. A arquitetura já permite.
+- Pacote no `winget`.
 
 ## Contribuição
 
