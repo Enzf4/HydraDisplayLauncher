@@ -72,7 +72,8 @@ namespace HDL
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new ConfigForm());
+            // Settings live in the installed copy only: anywhere else, HDL offers to install itself.
+            Application.Run(AppPaths.IsRunningInstalled ? (Form)new ConfigForm() : new InstallForm());
             return 0;
         }
 

@@ -8,15 +8,23 @@ namespace HDL.Core
     /// <summary>"Portable" install: copy the exe to %LOCALAPPDATA%\Programs, Start Menu shortcut, Run entry.</summary>
     internal static class Installer
     {
+        /// <summary>
+        /// A first install turns on Start with Windows. An update keeps the user's choice, so a
+        /// disabled autostart stays disabled.
+        /// </summary>
         /// <returns>Path of the installed exe.</returns>
         public static string Install()
         {
+            bool update = File.Exists(AppPaths.InstalledExe);
+            var registrar = new StartupRegistrar(new WindowsRegistry());
+            bool startup = !update || registrar.GetHdlEntry() != null;
+
             Directory.CreateDirectory(AppPaths.InstallDir);
             if (!AppPaths.IsRunningInstalled)
                 File.Copy(AppPaths.CurrentExe, AppPaths.InstalledExe, true);
             CreateShortcut(AppPaths.StartMenuShortcut, AppPaths.InstalledExe);
-            new StartupRegistrar(new WindowsRegistry()).RegisterHdl(AppPaths.InstalledExe);
-            Log.Info($"installed to {AppPaths.InstalledExe}");
+            if (startup) registrar.RegisterHdl(AppPaths.InstalledExe);
+            Log.Info($"{(update ? "updated" : "installed")} at {AppPaths.InstalledExe} (startup={startup})");
             return AppPaths.InstalledExe;
         }
 

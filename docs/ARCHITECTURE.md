@@ -1,10 +1,10 @@
 # Architecture
 
-HDL is one WinForms executable that either shows the settings window (no arguments) or runs headless (`--startup`, `--dry-run`, `--list-displays`, `--force`). At logon it runs, decides, launches Hydra and exits — there is no resident process.
+HDL is one WinForms executable that either shows a window (no arguments) or runs headless (`--startup`, `--dry-run`, `--list-displays`, `--force`). At logon it runs, decides, launches Hydra and exits — there is no resident process.
 
 ```
 Program.Main(args)
-  ├─ (no args)         → UI/ConfigForm
+  ├─ (no args)         → UI/ConfigForm when running from the install folder, UI/InstallForm otherwise
   ├─ --startup         → Core/StartupRunner
   ├─ --dry-run         → Core/StartupRunner (launches nothing, echoes the log)
   ├─ --list-displays   → Core/DisplayDetector → JSON
@@ -20,7 +20,7 @@ Program.Main(args)
 | `HydraLauncher` | Decision table, starts Hydra, focus / minimize |
 | `WindowFocus` | Finds Hydra's top-level window and brings it to the front |
 | `StartupRegistrar` | `HKCU\…\Run` for HDL, and detection/backup of Hydra's own autostart |
-| `Installer` | Copy to `%LOCALAPPDATA%\Programs`, Start Menu shortcut, uninstall |
+| `Installer` | Copy to `%LOCALAPPDATA%\Programs`, Start Menu shortcut, uninstall. The settings window exists only in the installed copy, so the Run entry always points there |
 | `ConfigStore` / `Log` | `%APPDATA%\HydraDisplayLauncher\config.json`, `%LOCALAPPDATA%\HydraDisplayLauncher\hdl.log` |
 
 System dependencies used by the logic that matters are behind small interfaces (`IDisplaySource`, `IClock`, `IRegistry`), so the tests run without real displays, time or registry.

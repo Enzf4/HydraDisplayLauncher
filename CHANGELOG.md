@@ -2,6 +2,14 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Run from outside the install folder, `HDL.exe` shows only an install screen. The settings window opens from the installed copy. Running a newer `HDL.exe` over an installed one offers **Update**, which keeps the settings and the Start with Windows choice.
+
+### Removed
+- Running without installing. The autostart always points to the installed copy.
+
 ## [1.0.1] - 2026-12-03
 
 ### Changed

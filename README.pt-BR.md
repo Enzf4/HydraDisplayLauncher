@@ -44,13 +44,12 @@ Requer Windows 10 (1903 ou mais novo) ou Windows 11, que já incluem o .NET Fram
 
 1. Baixe o `HDL-x.y.z-win-x64.zip` da [última release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest).
 2. Extraia e execute o `HDL.exe`. O SmartScreen avisa porque o executável não tem assinatura digital: **Mais informações → Executar assim mesmo**. Toda release é compilada a partir deste repositório pelo GitHub Actions e publicada com o SHA-256.
-3. Em **Telas conectadas agora**, marque a TV. Se ela estiver desligada, ligue-a com a janela aberta: a lista se atualiza e a TV fica salva a partir daí.
-4. Se o HDL avisar que o Hydra inicia sozinho, clique em **Desativar autostart do Hydra**. Nas configurações do Hydra, desligue as opções de iniciar com o sistema e de iniciar em Big Picture. As duas decisões passam a ser do HDL.
-5. Clique em **Instalar**.
+3. Clique em **Instalar**. O HDL se copia para `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\`, cria um atalho no Menu Iniciar, liga **Iniciar com o Windows** e abre a janela de configuração. Os arquivos baixados podem ser apagados depois.
+4. Em **Telas conectadas agora**, marque a TV. Se ela estiver desligada, ligue-a com a janela aberta: a lista se atualiza e a TV fica salva a partir daí.
+5. Se o HDL avisar que o Hydra inicia sozinho, clique em **Desativar autostart do Hydra**. Nas configurações do Hydra, desligue as opções de iniciar com o sistema e de iniciar em Big Picture. As duas decisões passam a ser do HDL.
+6. Clique em **Salvar**.
 
-**Instalar** copia o HDL para `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\`, cria um atalho no Menu Iniciar e liga **Iniciar com o Windows**. Os arquivos baixados podem ser apagados depois. **Testar agora** executa o fluxo do login na hora; **Abrir log** mostra o que foi decidido.
-
-Para usar sem instalar, marque **Iniciar com o Windows** e clique em **Salvar**. O HDL passa a rodar do local atual, então o arquivo não pode ser movido.
+Executado de qualquer outro lugar, o `HDL.exe` mostra apenas a tela de instalação. A configuração abre pela cópia instalada, pelo atalho do Menu Iniciar. **Testar agora** executa o fluxo do login na hora; **Abrir log** mostra o que foi decidido.
 
 Para conferir o download:
 
@@ -60,7 +59,7 @@ Para conferir o download:
 
 O resultado deve ser igual ao do arquivo `.sha256` publicado com a release.
 
-**Atualizar:** feche o HDL, execute o `HDL.exe` novo e clique em **Instalar**. As configurações são mantidas.
+**Atualizar:** feche o HDL, execute o `HDL.exe` novo e clique em **Atualizar**. As configurações e a escolha de **Iniciar com o Windows** são mantidas.
 
 **Desinstalar:** abra o HDL e clique em **Desinstalar**. Tudo o que está na tabela abaixo é removido, e o HDL oferece reativar o autostart do próprio Hydra.
 
@@ -159,7 +158,7 @@ O log registra uma linha por boot com a decisão e o motivo:
 
 | Sintoma | Causa e solução |
 |---|---|
-| **Instalar** falha com "arquivo em uso" | A cópia instalada está aberta. Feche-a e tente de novo. |
+| **Instalar** ou **Atualizar** falha com "não foi possível copiar o HDL" | A cópia instalada está aberta. Feche-a e tente de novo. |
 | No monitor, o Hydra abre numa janela normal | O autostart do próprio Hydra continua ligado, então o Hydra já estava aberto quando o HDL rodou. Use **Desativar autostart do Hydra** e desligue a opção no Hydra. O log mostra um `WARN`. |
 | No monitor, o Hydra abre em Big Picture | A opção do Hydra de iniciar em Big Picture está ligada. Desligue-a. |
 | Na TV, o HDL escolheu área de trabalho | A TV apareceu depois do limite de tempo. Confira o `waited=` no log e aumente **Esperar a TV** ou `initialDelayMs`. |

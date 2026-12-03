@@ -40,7 +40,7 @@ Unit tests cover rules, timing, config, registry and lookup logic. What they can
 | U3 | Checking/unchecking updates "Right now it would be" immediately |
 | U4 | **Disable Hydra autostart** removes the `Hydra` Run value and stores it in `config.json` → `backup` |
 | U5 | **Test now** does what the preview says |
-| U6 | **Install** → `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\HDL.exe`, Start Menu shortcut, Run value pointing there; survives a reboot |
+| U6 | `HDL.exe` run from Downloads shows only the install screen. **Install** → `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\HDL.exe`, Start Menu shortcut, Run value pointing there, settings window opens from the installed copy; survives a reboot. Running it again from Downloads offers **Update** and keeps the settings and a disabled Start with Windows |
 | U7 | **Uninstall** removes Run value, shortcut, `%APPDATA%\HydraDisplayLauncher`, `%LOCALAPPDATA%\HydraDisplayLauncher` and the install folder; optional restore of Hydra's autostart works |
 | U8 | Windows in dark mode → dark window; Portuguese Windows → texts in Portuguese |
 | U9 | 150 % and 200 % scaling: nothing clipped |
