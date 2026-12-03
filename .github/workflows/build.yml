@@ -46,7 +46,8 @@ jobs:
           $name = "HDL-$v-win-x64"
           New-Item -ItemType Directory -Force dist/$name | Out-Null
           Copy-Item src/HDL/bin/Release/net48/HDL.exe, README.md, README.pt-BR.md, LICENSE dist/$name
-          Compress-Archive -Path dist/$name/* -DestinationPath dist/$name.zip -Force
+          # Zip the folder itself, not its contents, so "Extract here" yields one HDL-x.y.z-win-x64 folder.
+          Compress-Archive -Path dist/$name -DestinationPath dist/$name.zip -Force
           $hash = (Get-FileHash dist/$name.zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $name.zip" | Out-File -Encoding ascii dist/$name.zip.sha256
           "name=$name" >> $env:GITHUB_OUTPUT
