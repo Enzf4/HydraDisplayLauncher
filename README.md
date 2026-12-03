@@ -268,7 +268,7 @@ src/HDL/
 └─ UI/                        settings window (WinForms, built in code)
 tests/HDL.Tests/              xUnit: rules, timing loop, locator, registry, config, struct layout
 docs/                         architecture and the manual hardware test plan
-tools/make_icon.py            redraws the icon (Pillow)
+tools/make_icon.py            redraws the icon (Pillow + Inter Display font)
 ```
 
 Releases are built by [GitHub Actions](.github/workflows/build.yml): pushing a `vX.Y.Z` tag builds, tests and publishes `HDL-X.Y.Z-win-x64.zip` with its SHA-256.
