@@ -43,7 +43,7 @@ As telas são identificadas pelo ID de hardware do EDID (ex.: `GSM5B7F`), que n�
 Requer Windows 10 (1903 ou mais novo) ou Windows 11, que já incluem o .NET Framework 4.8, e o Hydra Launcher.
 
 1. Baixe o `HDL-x.y.z-win-x64.zip` da [última release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest).
-2. Extraia e execute o `HDL.exe`. O SmartScreen avisa porque o executável não tem assinatura digital: **Mais informações → Executar assim mesmo**. Toda release é compilada a partir deste repositório pelo GitHub Actions e publicada com o SHA-256.
+2. Extraia e execute o `HDL.exe` da pasta `HDL-x.y.z-win-x64`. O SmartScreen avisa porque o executável não tem assinatura digital: **Mais informações → Executar assim mesmo**. Toda release é compilada a partir deste repositório pelo GitHub Actions e publicada com o SHA-256.
 3. Clique em **Instalar**. O HDL se copia para `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\`, cria um atalho no Menu Iniciar, liga **Iniciar com o Windows** e abre a janela de configuração. Os arquivos baixados podem ser apagados depois.
 4. Em **Telas conectadas agora**, marque a TV. Se ela estiver desligada, ligue-a com a janela aberta: a lista se atualiza e a TV fica salva a partir daí.
 5. Se o HDL avisar que o Hydra inicia sozinho, clique em **Desativar autostart do Hydra**. Nas configurações do Hydra, desligue as opções de iniciar com o sistema e de iniciar em Big Picture. As duas decisões passam a ser do HDL.

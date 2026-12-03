@@ -43,7 +43,7 @@ Displays are identified by their EDID hardware ID (e.g. `GSM5B7F`), which does n
 Requires Windows 10 (1903 or later) or Windows 11, which already include .NET Framework 4.8, and Hydra Launcher.
 
 1. Download `HDL-x.y.z-win-x64.zip` from the [latest release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest).
-2. Extract it and run `HDL.exe`. SmartScreen warns because the executable is not code-signed: **More info → Run anyway**. Every release is built from this repository by GitHub Actions and published with its SHA-256.
+2. Extract it and run `HDL.exe` from the `HDL-x.y.z-win-x64` folder. SmartScreen warns because the executable is not code-signed: **More info → Run anyway**. Every release is built from this repository by GitHub Actions and published with its SHA-256.
 3. Click **Install**. HDL copies itself to `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\`, adds a Start Menu shortcut, enables **Start with Windows** and opens the settings window. The downloaded files can be deleted afterwards.
 4. Under **Connected displays**, check the TV. If it is off, turn it on while the window is open: the list refreshes, and the TV is remembered from then on.
 5. If HDL reports that Hydra starts by itself, click **Disable Hydra autostart**. In Hydra's settings, turn off both starting with the system and starting in Big Picture. HDL makes both decisions now.

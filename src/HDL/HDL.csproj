@@ -12,7 +12,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
 
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>Hydra Display Launcher</Product>
     <AssemblyTitle>Hydra Display Launcher</AssemblyTitle>
     <Description>Opens Hydra Launcher in Big Picture on the TV and minimized on the monitor.</Description>
