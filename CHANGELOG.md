@@ -5,7 +5,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ## [Unreleased]
 
 ### Changed
-- New dark-mode icon: a TV in perspective with "HDL" on the screen. The artwork lives in `art/icon.png`; `tools/make_icon.py` builds `icon.ico` from it.
+- New dark-mode icon: a 3D TV in perspective with "HDL" on the screen. The artwork lives in `art/icon.png`; `tools/make_icon.py` builds `icon.ico` from it.
 
 ## [1.0.0] - 2026-12-03
 
