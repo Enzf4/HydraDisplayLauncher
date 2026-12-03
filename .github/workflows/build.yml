@@ -65,5 +65,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $name = '${{ steps.package.outputs.name }}'
-          gh release create $env:GITHUB_REF_NAME "dist/$name.zip" "dist/$name.zip.sha256" `
-            --title "Hydra Display Launcher $env:GITHUB_REF_NAME" --generate-notes
+          $files = "dist/$name.zip", "dist/$name.zip.sha256"
+          # The release may already exist when it was drafted on github.com (which also creates the tag).
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME @files --clobber
+          } else {
+            gh release create $env:GITHUB_REF_NAME @files --title "Hydra Display Launcher $env:GITHUB_REF_NAME" --generate-notes
+          }
