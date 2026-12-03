@@ -188,12 +188,6 @@ docs/             architecture and the manual hardware test plan
 
 Pushing a `vX.Y.Z` tag makes [GitHub Actions](.github/workflows/build.yml) build, test and publish `HDL-X.Y.Z-win-x64.zip` with its SHA-256.
 
-## Roadmap
-
-- **v2:** react when the display changes with the PC already on (hot-plug). Today HDL decides only at logon.
-- Other launchers, such as Steam Big Picture and Playnite. The architecture already allows it.
-- A `winget` package.
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports should include the log and the output of `--list-displays`.
