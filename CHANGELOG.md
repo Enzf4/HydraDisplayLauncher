@@ -2,7 +2,7 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-03
 
 ### Changed
 - Run from outside the install folder, `HDL.exe` shows only an install screen. The settings window opens from the installed copy. Running a newer `HDL.exe` over an installed one offers **Update**, which keeps the settings and the Start with Windows choice.
@@ -29,5 +29,6 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - CLI: `--startup`, `--dry-run`, `--list-displays`, `--force`.
 - Log with rotation; CI build, tests and release on tags.
 
+[1.1.0]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Enzf4/HydraDisplayLauncher/releases/tag/v1.0.0
