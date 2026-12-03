@@ -13,6 +13,8 @@
 
 🇺🇸 [Read in English](README.md)
 
+**[Instalação](#instalação) · [Regras](#regras) · [Linha de comando](#linha-de-comando) · [Configuração](#configuração) · [Solução de problemas](#solução-de-problemas)**
+
 </div>
 
 > [!NOTE]
@@ -46,16 +48,94 @@ A opção "iniciar com o Windows" do próprio Hydra não distingue as duas situa
 - Windows 10 (1903 ou mais novo) ou Windows 11 — o .NET Framework 4.8 já vem neles.
 - [Hydra Launcher](https://github.com/hydralauncher/hydra) instalado.
 
-## Começo rápido
+## Instalação
 
-1. Baixe `HDL-x.y.z-win-x64.zip` da [última release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest) e extraia o `HDL.exe`.
-2. Abra o `HDL.exe`. (O SmartScreen pode avisar sobre editor desconhecido: **Mais informações → Executar assim mesmo**. O exe é compilado pelo GitHub Actions a partir deste repositório, e a release traz o checksum SHA-256.)
-3. Em **Telas conectadas agora**, marque a sua TV.  
-   Ela não está conectada agora? Conecte uma vez: o HDL guarda toda tela que já viu.
-4. Se aparecer o aviso amarelo **"O Hydra está configurado para iniciar sozinho"**, clique em **Desativar autostart do Hydra**. Depois, nas configurações do Hydra, desligue as opções de iniciar com o sistema e de iniciar em Big Picture.
-5. Clique em **Instalar** (copia o HDL para `%LOCALAPPDATA%\Programs` e liga o *Iniciar com o Windows*) e depois em **Salvar**.
+> **Resumo:** baixe o zip → abra o `HDL.exe` → marque a TV → clique em **Instalar**. Leva 1 minuto e não precisa de administrador.
 
-Pronto. A linha **"Agora seria: …"** mostra ao vivo o que o HDL faria com as telas atuais, e **Testar agora** executa de verdade.
+### 1. Baixe
+
+Na **[página da última release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest)**, em **Assets**, baixe o **`HDL-x.y.z-win-x64.zip`**.
+
+| Arquivo | Precisa baixar? |
+|---|---|
+| **`HDL-x.y.z-win-x64.zip`** | ✅ **Sim**: é o programa |
+| `HDL-x.y.z-win-x64.zip.sha256` | Opcional: serve para conferir se o download veio íntegro |
+| `Source code (zip)` / `(tar.gz)` | Não: é o código-fonte, o GitHub coloca em toda release |
+
+<details>
+<summary>Como conferir o download (opcional)</summary>
+
+No PowerShell, na pasta do download:
+
+```powershell
+(Get-FileHash .\HDL-1.0.0-win-x64.zip -Algorithm SHA256).Hash
+```
+
+O código mostrado tem que ser igual ao que está dentro do arquivo `.sha256` (maiúsculas e minúsculas não importam).
+</details>
+
+### 2. Extraia e abra
+
+1. Clique com o botão direito no zip → **Extrair tudo…**
+2. Abra o **`HDL.exe`**.
+3. Se aparecer *"O Windows protegeu o computador"*, clique em **Mais informações → Executar assim mesmo**.  
+   O aviso aparece porque o exe não tem assinatura digital paga. Ele é compilado pelo GitHub Actions a partir deste código, e a release traz o checksum.
+
+### 3. Marque a TV
+
+Em **Telas conectadas agora**, marque a caixa da sua TV. A coluna *Conexão* (normalmente HDMI) e a ★ da tela principal ajudam a identificar.
+
+- **A TV não está ligada agora?** Ligue a TV com o HDL aberto: a lista se atualiza sozinha. A partir daí ela fica salva e aparece em cinza quando estiver desconectada.
+- Confira a linha **"Agora seria: …"** no fim da janela: ela mostra o que o HDL faria agora.
+- Se a TV e o monitor ficam ligados ao mesmo tempo, veja as [Regras](#regras).
+
+### 4. Desligue o autostart do próprio Hydra
+
+Se aparecer o aviso amarelo **"O Hydra está configurado para iniciar sozinho"**, clique em **Desativar autostart do Hydra**.
+
+Depois, **nas configurações do Hydra**, desligue:
+- a opção de **iniciar com o sistema**: quem abre o Hydra agora é o HDL;
+- a opção de **iniciar em Big Picture**: quem decide isso também é o HDL.
+
+> Se o Hydra continuar iniciando sozinho, ele já estará aberto quando o HDL rodar, e no monitor ele vai aparecer numa janela normal.
+
+### 5. Clique em Instalar
+
+O botão **Instalar** salva as configurações e:
+
+- copia o HDL para `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\HDL.exe`;
+- cria o atalho **Hydra Display Launcher** no Menu Iniciar;
+- liga o **Iniciar com o Windows**.
+
+A janela reabre a partir da cópia instalada. Depois disso, **o zip e o exe que você baixou podem ser apagados**.
+
+> Prefere não instalar? Marque **Iniciar com o Windows** e clique em **Salvar**: o HDL roda da pasta onde está. Só não mova nem apague o exe depois disso.
+
+### 6. Teste
+
+Clique em **Testar agora** para ver o Hydra abrir como no boot, ou simplesmente reinicie o PC. Se algo não sair como esperado, clique em **Abrir log** e veja a [Solução de problemas](#solução-de-problemas).
+
+### Mudar as configurações depois
+
+Abra **Hydra Display Launcher** pelo Menu Iniciar.
+
+### Atualizar para uma nova versão
+
+Feche o HDL se estiver aberto, baixe o zip novo, abra o `HDL.exe` novo e clique em **Instalar**. A cópia instalada é substituída e **as configurações são mantidas**.
+
+### Desinstalar
+
+Abra o HDL → **Desinstalar**. Ele remove tudo o que está na tabela abaixo e oferece reativar o autostart do Hydra como era antes.
+
+### O que o HDL guarda no seu PC
+
+| O quê | Onde |
+|---|---|
+| Programa instalado | `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\HDL.exe` |
+| Configurações | `%APPDATA%\HydraDisplayLauncher\config.json` |
+| Log | `%LOCALAPPDATA%\HydraDisplayLauncher\hdl.log` |
+| Iniciar com o Windows | Valor `HydraDisplayLauncher` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` |
+| Atalho | Menu Iniciar → *Hydra Display Launcher* |
 
 ## Regras
 
@@ -162,16 +242,14 @@ O log fica em `%LOCALAPPDATA%\HydraDisplayLauncher\hdl.log` (botão **Abrir log*
 
 | Sintoma | Solução |
 |---|---|
+| *"O Windows protegeu o computador"* ao abrir o HDL | **Mais informações → Executar assim mesmo**. Veja o [passo 2](#2-extraia-e-abra). |
+| **Instalar** falha com "arquivo em uso" | Outra janela do HDL (a cópia instalada) está aberta: feche-a e tente de novo. |
 | No monitor, o Hydra abre numa janela normal | O autostart do próprio Hydra continua ligado, então o Hydra já estava aberto quando o HDL rodou. Use **Desativar autostart do Hydra** e desligue a opção dentro do Hydra. O log mostra um `WARN` sobre isso. |
 | No monitor, o Hydra abre em Big Picture | Desligue a opção do Hydra de iniciar em Big Picture. |
 | Na TV, o HDL escolheu área de trabalho | A TV acordou tarde demais: aumente **Esperar a TV** (ou `initialDelayMs`). Veja o `waited=` no log. |
 | O Big Picture abre atrás de outras janelas | Procure `focus=` no log. Deixe o `focusRetry` ligado; apps que roubam o foco no startup costumam ter opção de iniciar mais tarde. |
 | Dois monitores/TVs idênticos | Eles têm o mesmo ID de hardware, então o HDL os diferencia pela porta. Marque de novo depois de trocar os cabos. |
 | `exit=3` no log | O HDL não achou o Hydra: escolha o `Hydra.exe` em **Procurar…** (sempre necessário na versão portátil do Hydra). |
-
-## Desinstalar
-
-Abra o HDL → **Desinstalar**. Ele remove a entrada do Run, o atalho do Menu Iniciar, as configurações, o log e a cópia instalada, e oferece reativar o autostart do Hydra como era antes.
 
 ## Compilando o código
 
