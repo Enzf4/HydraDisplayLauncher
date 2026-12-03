@@ -27,6 +27,6 @@ body:
     id: versions
     attributes:
       label: Versions / Versões
-      placeholder: HDL 1.0.0, Hydra 3.x, Windows 11 24H2
+      placeholder: HDL 1.1.0, Hydra 3.x, Windows 11 24H2
     validations:
       required: true

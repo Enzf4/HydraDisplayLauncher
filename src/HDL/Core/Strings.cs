@@ -81,12 +81,26 @@ namespace HDL.Core
             "Tip: keep Hydra's own \"start in Big Picture\" option off — HDL decides that.",
             "Dica: deixe desligada a opção do Hydra de iniciar em Big Picture — quem decide é o HDL.");
         public static string StartWithWindows => T("Start with Windows", "Iniciar com o Windows");
-        public static string NotInstalled => T(
-            "Not installed: if you move this file, the autostart stops working. Use [Install].",
-            "Não instalado: se você mover este arquivo, a inicialização automática para de funcionar. Use [Instalar].");
         public static string DisabledInTaskManager => T(
             "It is turned off in Task Manager; saving turns it back on.",
             "Está desativado no Gerenciador de Tarefas; salvar reativa.");
+
+        // Install screen
+        public static string InstallIntro => T(
+            "At Windows logon, HDL opens Hydra in Big Picture on the TV and in the tray on the monitor. Install it to choose your TV and the other settings.",
+            "No login do Windows, o HDL abre o Hydra em Big Picture na TV e na bandeja no monitor. Instale para escolher a TV e as demais configurações.");
+        public static string InstallNote => T(
+            "Installs to {0} for this user only, adds a Start Menu shortcut and starts with Windows. No admin rights needed.",
+            "Instala em {0} só para este usuário, cria um atalho no Menu Iniciar e inicia com o Windows. Não precisa de administrador.");
+        public static string InstallUpdateNote => T(
+            "HDL is already installed in {0}. Updating replaces the program and keeps your settings.",
+            "O HDL já está instalado em {0}. Atualizar substitui o programa e mantém as configurações.");
+        public static string Install => T("Install", "Instalar");
+        public static string Update => T("Update", "Atualizar");
+        public static string Cancel => T("Cancel", "Cancelar");
+        public static string InstallInUse => T(
+            "Could not copy HDL. If the installed copy is open, close it and try again.",
+            "Não foi possível copiar o HDL. Se a cópia instalada estiver aberta, feche-a e tente de novo.");
 
         // Preview & actions
         public static string PreviewPrefix => T("Right now it would be:", "Agora seria:");
@@ -95,16 +109,12 @@ namespace HDL.Core
         public static string TestNow => T("Test now", "Testar agora");
         public static string Testing => T("Testing…", "Testando…");
         public static string OpenLog => T("Open log", "Abrir log");
-        public static string Install => T("Install", "Instalar");
         public static string Uninstall => T("Uninstall", "Desinstalar");
         public static string Save => T("Save", "Salvar");
         public static string Saved => T("Saved ✓", "Salvo ✓");
         public static string NoLogYet => T("There is no log yet.", "Ainda não há log.");
         public static string ChooseHydraFirst => T("Choose Hydra.exe first.", "Escolha o Hydra.exe primeiro.");
         public static string AskSave => T("Save your changes?", "Salvar as alterações?");
-        public static string Installed => T(
-            "Installed to:\n{0}\n\nHDL now starts with Windows.",
-            "Instalado em:\n{0}\n\nO HDL agora inicia com o Windows.");
         public static string ConfirmUninstall => T(
             "Remove HDL, its settings, its log and its autostart entry?",
             "Remover o HDL, suas configurações, o log e a inicialização automática?");

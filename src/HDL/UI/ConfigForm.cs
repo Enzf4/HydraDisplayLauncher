@@ -12,7 +12,10 @@ using HDL.Native;
 
 namespace HDL.UI
 {
-    /// <summary>The single settings window. Built in code (no designer file) to keep it easy to read.</summary>
+    /// <summary>
+    /// The settings window, opened from the installed copy only (see <see cref="InstallForm"/>).
+    /// Built in code (no designer file) to keep it easy to read.
+    /// </summary>
     internal sealed class ConfigForm : Form
     {
         private readonly ConfigStore _store = new ConfigStore(AppPaths.ConfigFile);
@@ -28,7 +31,7 @@ namespace HDL.UI
         private bool _dirty;
 
         private ListView _list;
-        private Button _forget, _disableHydra, _test, _install, _save;
+        private Button _forget, _disableHydra, _test, _save;
         private RadioButton _rulePrimary, _ruleAny, _ruleOnly;
         private ComboBox _desktopMode;
         private NumericUpDown _wait;
@@ -173,16 +176,14 @@ namespace HDL.UI
             Add(root, preview);
 
             // Bottom bar
-            var bottom = Row(5, fillColumn: 1);
+            var bottom = Row(4, fillColumn: 1);
             bottom.Margin = new Padding(0, 12, 0, 0);
             _status = Lbl("", muted: true);
-            _install = Btn(Strings.Install, (s, e) => DoInstall());
             _save = Btn(Strings.Save, (s, e) => Save());
             bottom.Controls.Add(Btn(Strings.OpenLog, (s, e) => OpenLog()), 0, 0);
             bottom.Controls.Add(_status, 1, 0);
-            bottom.Controls.Add(_install, 2, 0);
-            bottom.Controls.Add(Btn(Strings.Uninstall, (s, e) => DoUninstall()), 3, 0);
-            bottom.Controls.Add(_save, 4, 0);
+            bottom.Controls.Add(Btn(Strings.Uninstall, (s, e) => DoUninstall()), 2, 0);
+            bottom.Controls.Add(_save, 3, 0);
             Add(root, bottom);
 
             Controls.Add(root);
@@ -314,7 +315,6 @@ namespace HDL.UI
 
             var entry = _registrar.GetHdlEntry();
             _startup.Checked = entry != null || firstRun;
-            _install.Visible = !AppPaths.IsRunningInstalled;
             _loading = false;
 
             RefreshDisplays();
@@ -459,17 +459,9 @@ namespace HDL.UI
         private void UpdateStartupHint()
         {
             var entry = _registrar.GetHdlEntry();
-            if (!AppPaths.IsRunningInstalled && !File.Exists(AppPaths.InstalledExe))
-                _startupHint.Text = Strings.NotInstalled;
-            else if (entry != null && !entry.Enabled)
-                _startupHint.Text = Strings.DisabledInTaskManager;
-            else
-                _startupHint.Text = "";
+            _startupHint.Text = entry != null && !entry.Enabled ? Strings.DisabledInTaskManager : "";
             _startupHint.Visible = _startupHint.Text.Length > 0;
         }
-
-        /// <summary>The installed copy wins, so running a second copy from Downloads never steals the autostart.</summary>
-        private static string StartupTarget => File.Exists(AppPaths.InstalledExe) ? AppPaths.InstalledExe : AppPaths.CurrentExe;
 
         // ───────────────────────────── actions ─────────────────────────────
 
@@ -479,7 +471,7 @@ namespace HDL.UI
             {
                 ReadControls();
                 _store.Save(_config);
-                if (_startup.Checked) _registrar.RegisterHdl(StartupTarget);
+                if (_startup.Checked) _registrar.RegisterHdl(AppPaths.InstalledExe);
                 else _registrar.UnregisterHdl();
                 Log.Info($"settings saved (startup={_startup.Checked}, marked={string.Join(", ", _config.Displays.Where(d => d.BigPicture).Select(d => d.HardwareId))})");
 
@@ -568,26 +560,6 @@ namespace HDL.UI
                 return;
             }
             Process.Start(new ProcessStartInfo(AppPaths.LogFile) { UseShellExecute = true })?.Dispose();
-        }
-
-        private void DoInstall()
-        {
-            try
-            {
-                var exe = Installer.Install();
-                _startup.Checked = true;
-                if (!Save()) return;
-                MessageBox.Show(this, string.Format(Strings.Installed, exe), Strings.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                if (!AppPaths.IsRunningInstalled)
-                {
-                    Process.Start(exe)?.Dispose();
-                    Close();
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
         }
 
         private void DoUninstall()
