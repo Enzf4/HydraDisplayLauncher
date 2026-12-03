@@ -29,6 +29,7 @@ namespace HDL
         {
             Log.Init(AppPaths.LogFile, LogLevel.Info);
             var a = args.Select(x => x.Trim().ToLowerInvariant()).ToList();
+            CleanupAfterUpdate();
 
             try
             {
@@ -75,6 +76,20 @@ namespace HDL
             // Settings live in the installed copy only: anywhere else, HDL offers to install itself.
             Application.Run(AppPaths.IsRunningInstalled ? (Form)new ConfigForm() : new InstallForm());
             return 0;
+        }
+
+        /// <summary>
+        /// An update leaves the previous exe as HDL.exe.old. Right after an update it is still
+        /// running for a moment, so keep trying in the background for a few seconds.
+        /// </summary>
+        private static void CleanupAfterUpdate()
+        {
+            if (!AppPaths.IsRunningInstalled || !File.Exists(Updater.OldPath(AppPaths.InstalledExe))) return;
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                for (int i = 0; i < 20 && !Updater.CleanupOld(AppPaths.InstalledExe); i++)
+                    System.Threading.Thread.Sleep(500);
+            });
         }
 
         /// <summary>

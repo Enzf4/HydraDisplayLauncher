@@ -16,6 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Runtime.Serialization" />
     <ProjectReference Include="..\..\src\HDL\HDL.csproj" />
   </ItemGroup>

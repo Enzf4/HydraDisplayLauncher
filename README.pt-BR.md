@@ -23,7 +23,7 @@
 
 Um PC ligado a uma TV e a um monitor precisa de coisas diferentes no login. Na TV, o [Hydra Launcher](https://github.com/hydralauncher/hydra) deve abrir em Big Picture, na frente, pronto para o controle. No monitor, deve ficar na bandeja. A opção "iniciar com o Windows" do próprio Hydra não distingue as duas situações.
 
-O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 220 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano. A janela de configuração está em português (Brasil) e inglês, com tema claro e escuro.
+O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 240 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano. A janela de configuração está em português (Brasil) e inglês, com tema claro e escuro.
 
 Projeto independente. Sem afiliação com a equipe do Hydra Launcher, nem endosso dela.
 
@@ -59,7 +59,7 @@ Para conferir o download:
 
 O resultado deve ser igual ao do arquivo `.sha256` publicado com a release.
 
-**Atualizar:** feche o HDL, execute o `HDL.exe` novo e clique em **Atualizar**. As configurações e a escolha de **Iniciar com o Windows** são mantidas.
+**Atualizar:** quando sai uma versão nova, a janela de configuração avisa no topo. **Atualizar** baixa a versão da release, confere com o SHA-256 publicado, substitui o `HDL.exe` e reabre a janela. As configurações e a escolha de **Iniciar com o Windows** são mantidas. A verificação roda só quando a janela de configuração abre, nunca no login, e pode ser desligada em **Comportamento → Procurar atualizações**. Versões anteriores à 1.3.0 não verificam: atualize-as manualmente, executando o `HDL.exe` novo e clicando em **Atualizar**.
 
 **Desinstalar:** abra o HDL e clique em **Desinstalar**. Tudo o que está na tabela abaixo é removido, e o HDL oferece reativar o autostart do próprio Hydra.
 
@@ -131,7 +131,8 @@ Tudo pode ser alterado pela janela. Os valores avançados ficam em `%APPDATA%\Hy
     { "hardwareId": "GSM5B7F", "friendlyName": "LG TV SSCR2", "bigPicture": true },
     { "hardwareId": "DEL41F2", "friendlyName": "DELL U2422H", "bigPicture": false }
   ],
-  "logLevel": "info"
+  "logLevel": "info",
+  "checkForUpdates": true
 }
 ```
 
@@ -145,6 +146,7 @@ Tudo pode ser alterado pela janela. Os valores avançados ficam em `%APPDATA%\Hy
 | `focusRetry` | true | | Traz o Big Picture para a frente de novo após 3 s |
 | `fastDesktop` | false | | Decide área de trabalho na hora se nenhuma tela é HDMI. Desligado por padrão porque existem monitores HDMI |
 | `logLevel` | info | debug · info · warn · error | `debug` registra cada leitura de telas |
+| `checkForUpdates` | true | | Consulta o GitHub por uma versão nova quando a janela de configuração abre |
 
 Chaves desconhecidas são ignoradas. Valores fora da faixa são ajustados ao limite. Um arquivo ilegível é renomeado para `config.bad.json` e recriado com os valores padrão.
 
@@ -164,6 +166,7 @@ O log registra uma linha por boot com a decisão e o motivo:
 | Na TV, o HDL escolheu área de trabalho | A TV apareceu depois do limite de tempo. Confira o `waited=` no log e aumente **Esperar a TV** ou `initialDelayMs`. |
 | O Big Picture abre atrás de outras janelas | Confira o `focus=` no log. Mantenha o `focusRetry` ligado ou atrase o app de inicialização que pega o foco. |
 | Duas telas idênticas | Elas têm o mesmo ID de hardware, então o HDL as diferencia pela porta. Marque de novo depois de trocar os cabos. |
+| **Atualizar** falha | O GitHub não respondeu, ou o download não conferiu com o checksum publicado. O HDL não é alterado. Responda **Sim** para abrir a página da release e atualizar manualmente. |
 | `exit=3` no log | O Hydra não foi encontrado. Selecione o `Hydra.exe` em **Alterar…**. Sempre necessário no Hydra portátil. |
 
 ## Compilação

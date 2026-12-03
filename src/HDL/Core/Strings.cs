@@ -113,6 +113,22 @@ namespace HDL.Core
             "Could not copy HDL. If the installed copy is open, close it and try again.",
             "Não foi possível copiar o HDL. Se a cópia instalada estiver aberta, feche-a e tente de novo.");
 
+        // Updates
+        public static string CheckUpdatesLabel => T("Check for updates", "Procurar atualizações");
+        public static string CheckUpdatesHint => T("When this window opens, asks GitHub for a newer version", "Ao abrir esta janela, consulta o GitHub por uma versão nova");
+        public static string UpdateAvailableTitle => T("Version {0} is available.", "A versão {0} está disponível.");
+        public static string UpdateAvailableText => T("You have {0}. Updating keeps your settings.", "Você está na {0}. Atualizar mantém as configurações.");
+        public static string WhatsNew => T("What's new", "Novidades");
+        public static string Updating => T("Updating…", "Atualizando…");
+        public static string AskSaveBeforeUpdate => T("Save your changes before updating?", "Salvar as alterações antes de atualizar?");
+        public static string UpdateFailed => T(
+            "The update did not finish: {0}.\n\nHDL was not changed. Open the release page to download it by hand?",
+            "A atualização não terminou: {0}.\n\nO HDL não foi alterado. Abrir a página da versão para baixar manualmente?");
+        public static string UpdateErrDownload => T("could not download the files", "não foi possível baixar os arquivos");
+        public static string UpdateErrChecksum => T("the download does not match the published checksum", "o download não confere com o checksum publicado");
+        public static string UpdateErrContent => T("the zip does not hold HDL {0}", "o zip não contém o HDL {0}");
+        public static string UpdateErrReplace => T("could not replace HDL.exe", "não foi possível substituir o HDL.exe");
+
         // Actions
         public static string ModeBigPicture => "Big Picture";
         public static string ModeDesktop => T("desktop", "área de trabalho");

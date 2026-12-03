@@ -147,6 +147,21 @@ namespace HDL.UI.Controls
             g.SmoothingMode = old;
         }
 
+        /// <summary>Accent circle with a down arrow: "an update is ready".</summary>
+        public static void Download(Graphics g, Rectangle box, Color fill, Color mark)
+        {
+            var old = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var b = new SolidBrush(fill)) g.FillEllipse(b, box.X, box.Y, box.Width, box.Height);
+            float cx = box.X + box.Width / 2f, w = box.Width, top = box.Y + w * 0.26f, bottom = box.Y + w * 0.70f;
+            using (var pen = new Pen(mark, Math.Max(1.4f, w / 11f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            {
+                g.DrawLine(pen, cx, top, cx, bottom);
+                g.DrawLines(pen, new[] { new PointF(cx - w * 0.2f, bottom - w * 0.2f), new PointF(cx, bottom), new PointF(cx + w * 0.2f, bottom - w * 0.2f) });
+            }
+            g.SmoothingMode = old;
+        }
+
         /// <summary>Single-line text, vertically centered, with an ellipsis when it does not fit.</summary>
         public static void Text(Graphics g, string text, Font font, Rectangle bounds, Color color, TextFormatFlags extra = TextFormatFlags.Default)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace HDL.UI.Controls
@@ -342,53 +343,69 @@ namespace HDL.UI.Controls
         }
     }
 
-    /// <summary>Warning bar with a bold first line, a second line and a fixing action.</summary>
+    internal enum InfoBarKind { Warning, Info }
+
+    /// <summary>Bar with a bold first line, a second line and its actions on the right (the first one rightmost).</summary>
     internal sealed class InfoBar : ThemedControl
     {
+        private readonly InfoBarKind _kind;
         private readonly string _title, _text;
+        private readonly FluentButton[] _actions;
 
-        public FluentButton Action { get; }
-
-        public InfoBar(string title, string text, FluentButton action)
+        public InfoBar(InfoBarKind kind, string title, string text, params FluentButton[] actions)
         {
+            _kind = kind;
             _title = title;
             _text = text;
-            Action = action;
-            Controls.Add(action);
-            AccessibleRole = AccessibleRole.Alert;
+            _actions = actions;
+            foreach (var a in actions) Controls.Add(a);
+            AccessibleRole = kind == InfoBarKind.Warning ? AccessibleRole.Alert : AccessibleRole.StaticText;
             AccessibleName = title + " " + text;
         }
 
         private int Pad => T.S(14);
+        private int Gap => T.S(8);
         private int TextLeft => Pad + T.S(18) + T.S(12);
+        private int ActionsWidth => _actions == null ? 0 : _actions.Sum(a => a.Width) + Gap * Math.Max(0, _actions.Length - 1);
+        private int ActionsHeight => _actions == null || _actions.Length == 0 ? 0 : _actions.Max(a => a.Height);
 
-        private int TextWidth(int width) => width - TextLeft - Action.Width - Pad - T.S(12);
+        private int TextWidth(int width) => width - TextLeft - ActionsWidth - Pad - T.S(12);
 
         public override int HeightForWidth(int width)
         {
             int text = Draw.WrappedHeight(_title, T.Fonts.Strong, TextWidth(width)) + Draw.WrappedHeight(_text, T.Fonts.Small, TextWidth(width));
-            return Math.Max(text, Action.Height) + T.S(10) * 2;
+            return Math.Max(text, ActionsHeight) + T.S(10) * 2;
         }
 
         protected override void OnLayout(LayoutEventArgs e)
         {
             base.OnLayout(e);
-            if (Action == null) return; // the base constructor lays out before the button exists
-            Action.Location = new Point(Width - Pad - Action.Width, (Height - Action.Height) / 2);
+            if (_actions == null) return; // the base constructor lays out before the buttons exist
+            int x = Width - Pad;
+            foreach (var a in _actions)
+            {
+                x -= a.Width;
+                a.Location = new Point(x, (Height - a.Height) / 2);
+                x -= Gap;
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            Draw.Box(g, ClientRectangle, T.S(6), T.WarnBack, T.WarnBorder);
+            bool warn = _kind == InfoBarKind.Warning;
+            Draw.Box(g, ClientRectangle, T.S(6), warn ? T.WarnBack : T.InfoBack, warn ? T.WarnBorder : T.InfoBorder);
             int icon = T.S(18);
-            Draw.Warning(g, new Rectangle(Pad, (Height - icon) / 2, icon, icon), T.WarnIcon, T.Dark ? Color.Black : Color.White);
+            var iconBox = new Rectangle(Pad, (Height - icon) / 2, icon, icon);
+            if (warn) Draw.Warning(g, iconBox, T.WarnIcon, T.Dark ? Color.Black : Color.White);
+            else Draw.Download(g, iconBox, T.Accent, T.OnAccent);
 
+            var fore = warn ? T.WarnFore : T.Fore;
             int w = TextWidth(Width);
             int titleH = Draw.WrappedHeight(_title, T.Fonts.Strong, w), textH = Draw.WrappedHeight(_text, T.Fonts.Small, w);
             int top = (Height - titleH - textH) / 2;
-            Draw.Wrapped(g, _title, T.Fonts.Strong, new Rectangle(TextLeft, top, w, titleH), T.WarnFore);
-            Draw.Wrapped(g, _text, T.Fonts.Small, new Rectangle(TextLeft, top + titleH, w, textH), T.WarnFore);
+            Draw.Wrapped(g, _title, T.Fonts.Strong, new Rectangle(TextLeft, top, w, titleH), fore);
+            Draw.Wrapped(g, _text, T.Fonts.Small, new Rectangle(TextLeft, top + titleH, w, textH), warn ? fore : T.Muted);
         }
     }
 }

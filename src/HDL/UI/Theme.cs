@@ -60,6 +60,8 @@ namespace HDL.UI
         public Color WarnBorder { get; private set; }
         public Color WarnFore { get; private set; }
         public Color WarnIcon { get; private set; }
+        public Color InfoBack { get; private set; }
+        public Color InfoBorder { get; private set; }
 
         /// <summary>Scale of the system DPI over 96. HDL is system-DPI aware, so one value is enough.</summary>
         public float Scale { get; private set; } = 1f;
@@ -129,6 +131,8 @@ namespace HDL.UI
             WarnBorder = Hex(0x5A4719),
             WarnFore = Hex(0xFFFFFF),
             WarnIcon = Hex(0xFCE100),
+            InfoBack = Hex(0x1A2A36),
+            InfoBorder = Hex(0x26425A),
         };
 
         private static Theme LightPalette() => new Theme
@@ -165,6 +169,8 @@ namespace HDL.UI
             WarnBorder = Hex(0xF0DC9C),
             WarnFore = Hex(0x3B2A00),
             WarnIcon = Hex(0x9D5D00),
+            InfoBack = Hex(0xEAF3FB),
+            InfoBorder = Hex(0xC7DFF3),
         };
 
         /// <summary>Colors the form. Owner-drawn controls read the theme themselves.</summary>
