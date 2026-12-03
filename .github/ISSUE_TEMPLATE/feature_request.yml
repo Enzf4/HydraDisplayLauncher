@@ -1,0 +1,15 @@
+name: Feature request / Sugestão
+description: An idea to make HDL better. / Uma ideia para melhorar o HDL.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Problema
+      description: What are you trying to do? / O que você está tentando fazer?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea / Ideia
