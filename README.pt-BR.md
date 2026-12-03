@@ -167,26 +167,6 @@ O log registra uma linha por boot com a decisão e o motivo:
 | Duas telas idênticas | Elas têm o mesmo ID de hardware, então o HDL as diferencia pela porta. Marque de novo depois de trocar os cabos. |
 | `exit=3` no log | O Hydra não foi encontrado. Selecione o `Hydra.exe` em **Procurar…**. Sempre necessário no Hydra portátil. |
 
-## Perguntas frequentes
-
-**Ele fica rodando?**
-Não. Roda no login, abre o Hydra e fecha.
-
-**Precisa de administrador?**
-Não. Tudo fica em `HKCU` e nas pastas do usuário.
-
-**Dá para marcar a TV com ela desconectada?**
-Sim, se o HDL já a viu pelo menos uma vez. Telas salvas que não estão conectadas aparecem em cinza.
-
-**Ele reage à troca de tela com o PC já ligado?**
-Ainda não. O suporte a hot-plug está previsto para a v2.
-
-**Funciona com o Steam Big Picture ou o Playnite?**
-Ainda não. A arquitetura permite outros launchers. Um pacote no `winget` também está previsto.
-
-**Quais idiomas a janela suporta?**
-Português (Brasil) e inglês, com tema claro e escuro.
-
 ## Compilação
 
 Requer o [.NET SDK 8+](https://dotnet.microsoft.com/download). O projeto mira o .NET Framework 4.8; os assemblies de referência vêm do NuGet, então também compila no Linux e no macOS.

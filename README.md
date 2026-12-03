@@ -167,26 +167,6 @@ The log records one line per boot with the decision and the reason:
 | Two identical displays | They share a hardware ID, so HDL tells them apart by port. Check them again after changing cables. |
 | `exit=3` in the log | Hydra was not found. Select `Hydra.exe` with **Browse…**. Always required for portable Hydra. |
 
-## FAQ
-
-**Does it stay running?**
-No. It runs at logon, launches Hydra and exits.
-
-**Does it need admin rights?**
-No. Everything is stored under `HKCU` and the user's folders.
-
-**Can I check the TV while it is disconnected?**
-Yes, if HDL has seen it at least once. Saved displays that are not connected are shown in grey.
-
-**Does it react when I switch displays with the PC already on?**
-Not yet. Hot-plug handling is planned for v2.
-
-**Does it support Steam Big Picture or Playnite?**
-Not yet. The architecture allows other launchers. A `winget` package is also planned.
-
-**Which languages does the window support?**
-English and Portuguese (Brasil), in light and dark themes.
-
 ## Building
 
 Requires the [.NET SDK 8+](https://dotnet.microsoft.com/download). The project targets .NET Framework 4.8; the reference assemblies come from NuGet, so it also compiles on Linux and macOS.
