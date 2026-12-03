@@ -6,9 +6,9 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
-using System.Windows.Forms.VisualStyles;
 using HDL.Core;
 using HDL.Native;
+using HDL.UI.Controls;
 
 namespace HDL.UI
 {
@@ -21,7 +21,7 @@ namespace HDL.UI
         private readonly ConfigStore _store = new ConfigStore(AppPaths.ConfigFile);
         private readonly StartupRegistrar _registrar = new StartupRegistrar(new WindowsRegistry());
         private readonly IDisplaySource _detector = new DisplayDetector();
-        private readonly Theme _theme = Theme.Detect();
+        private readonly Theme _theme = Theme.Current;
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 15000 };
         private readonly System.Windows.Forms.Timer _displayChangeTimer = new System.Windows.Forms.Timer { Interval = 600 };
 
@@ -30,16 +30,19 @@ namespace HDL.UI
         private bool _loading;
         private bool _dirty;
 
-        private ListView _list;
-        private Button _forget, _disableHydra, _test, _save;
-        private RadioButton _rulePrimary, _ruleAny, _ruleOnly;
-        private ComboBox _desktopMode;
-        private NumericUpDown _wait;
-        private TextBox _hydraPath;
-        private Label _identicalHint, _conflictLabel, _startupHint, _preview, _status;
-        private FlowLayoutPanel _conflictPanel;
-        private CheckBox _startup;
-        private Font _regularFont, _boldFont;
+        private Panel _scroll;
+        private VStack _stack;
+        private InfoBar _conflict;
+        private StatusCard _statusCard;
+        private Card _displays;
+        private Note _identicalHint;
+        private OptionRow _rulePrimary, _ruleAny, _ruleOnly;
+        private ChoicePicker _desktopMode;
+        private NumberStepper _wait;
+        private ToggleSwitch _startup;
+        private SettingRow _startupRow, _hydraRow;
+        private FluentButton _test, _save;
+        private Label _status;
 
         public ConfigForm()
         {
@@ -63,213 +66,121 @@ namespace HDL.UI
         private void BuildLayout()
         {
             SuspendLayout();
-            Font = SystemFonts.MessageBoxFont;
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
+            var t = _theme;
+            // Sizes are scaled by hand (Theme.S) and fonts are in points, so WinForms must not scale again.
+            AutoScaleMode = AutoScaleMode.None;
+            Font = t.Fonts.Body;
             Text = Strings.AppTitle + " " + Program.Version;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { /* default icon */ }
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(620, 660);
-            MinimumSize = new Size(560, 600);
+            MaximizeBox = false;
+            var work = Screen.PrimaryScreen.WorkingArea;
+            ClientSize = new Size(Math.Min(t.S(660), work.Width - t.S(40)), Math.Min(t.S(900), work.Height - t.S(60)));
+            MinimumSize = new Size(t.S(540), t.S(420));
 
-            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14, 10, 14, 10) };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            // Footer: secondary actions left, save state and Save right.
+            var footer = new FooterPanel { Dock = DockStyle.Bottom, Height = t.S(57), Padding = t.S(14, 12, 20, 12) };
+            var footerRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1, BackColor = Color.Transparent, Margin = Padding.Empty };
+            footerRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footerRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footerRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            footerRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footerRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var openLog = new FluentButton(Strings.OpenLog, ButtonKind.Link, (s, e) => OpenLog());
+            var uninstall = new FluentButton(Strings.Uninstall, ButtonKind.DangerLink, (s, e) => DoUninstall()) { Margin = new Padding(t.S(8), 0, 0, 0) };
+            _status = new Label { AutoSize = true, Anchor = AnchorStyles.Right, ForeColor = t.Muted, Font = t.Fonts.Small, Margin = new Padding(0, 0, t.S(12), 0), BackColor = Color.Transparent };
+            _save = new FluentButton(Strings.Save, ButtonKind.Accent, (s, e) => Save());
+            footerRow.Controls.Add(openLog, 0, 0);
+            footerRow.Controls.Add(uninstall, 1, 0);
+            footerRow.Controls.Add(_status, 3, 0);
+            footerRow.Controls.Add(_save, 4, 0);
+            footer.Controls.Add(footerRow);
 
-            // Displays
-            var header = Row(2);
-            header.Controls.Add(Lbl(Strings.DisplaysHeader, bold: true), 0, 0);
-            header.Controls.Add(Btn(Strings.Refresh, (s, e) => RefreshDisplays()), 1, 0);
-            Add(root, header);
-
-            _list = new ListView
-            {
-                Dock = DockStyle.Fill,
-                View = View.Details,
-                CheckBoxes = true,
-                FullRowSelect = true,
-                MultiSelect = false,
-                HideSelection = false,
-                ShowItemToolTips = true,
-                HeaderStyle = ColumnHeaderStyle.Nonclickable,
-                Margin = new Padding(0, 4, 0, 4),
-            };
-            _list.Columns.Add(Strings.ColDisplay, 210);
-            _list.Columns.Add(Strings.ColConnector, 90);
-            _list.Columns.Add(Strings.ColResolution, 130);
-            _list.Columns.Add(Strings.ColStatus, 120);
-            _list.ItemChecked += OnItemChecked;
-            _list.SelectedIndexChanged += (s, e) => _forget.Enabled = SelectedDisconnected() != null;
-            if (_theme.Dark) EnableDarkHeader(_list);
-            Add(root, _list, SizeType.Percent, 100);
-
-            var hintRow = Row(2);
-            hintRow.Controls.Add(Lbl(Strings.DisplaysHint, muted: true, wrap: 470), 0, 0);
-            _forget = Btn(Strings.Forget, (s, e) => ForgetSelected());
-            _forget.Enabled = false;
-            hintRow.Controls.Add(_forget, 1, 0);
-            Add(root, hintRow);
-
-            _identicalHint = Lbl("ⓘ " + Strings.IdenticalDisplays, muted: true, wrap: 580);
-            _identicalHint.Visible = false;
-            Add(root, _identicalHint);
-
-            // Rule
-            var rule = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = new Padding(0, 8, 0, 0) };
-            rule.Controls.Add(Lbl(Strings.RuleGroup, bold: true));
-            _rulePrimary = Radio(Strings.RulePrimary, Strings.RulePrimaryTip);
-            _ruleAny = Radio(Strings.RuleAny, Strings.RuleAnyTip);
-            _ruleOnly = Radio(Strings.RuleOnly, Strings.RuleOnlyTip);
-            rule.Controls.AddRange(new Control[] { _rulePrimary, _ruleAny, _ruleOnly });
-            Add(root, rule);
-
-            // Options
-            var options = Row(3);
-            options.Margin = new Padding(0, 6, 0, 0);
-            _desktopMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 240 };
-            _desktopMode.Items.AddRange(new object[] { Strings.DesktopTray, Strings.DesktopTaskbar, Strings.DesktopNone });
-            _desktopMode.SelectedIndexChanged += (s, e) => OnChanged();
-            _wait = new NumericUpDown { Minimum = 0, Maximum = 60, Width = 60, TextAlign = HorizontalAlignment.Right };
-            _wait.ValueChanged += (s, e) => OnChanged();
-            options.Controls.Add(Lbl(Strings.DesktopModeLabel), 0, 0);
-            options.Controls.Add(_desktopMode, 1, 0);
-            options.Controls.Add(Lbl(Strings.WaitLabel), 0, 1);
-            options.Controls.Add(_wait, 1, 1);
-            options.Controls.Add(Lbl(Strings.Seconds), 2, 1);
-            Add(root, options);
-
-            // Hydra path
-            var hydra = Row(3, fillColumn: 1);
-            hydra.Margin = new Padding(0, 6, 0, 0);
-            _hydraPath = new TextBox { ReadOnly = true, Dock = DockStyle.Fill, TabStop = false };
-            hydra.Controls.Add(Lbl(Strings.HydraLabel), 0, 0);
-            hydra.Controls.Add(_hydraPath, 1, 0);
-            hydra.Controls.Add(Btn(Strings.Browse, (s, e) => BrowseHydra()), 2, 0);
-            Add(root, hydra);
+            _scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = t.Back };
+            _stack = new VStack { Dock = DockStyle.Top, Padding = t.S(20, 16, 20, 16) };
 
             // Hydra autostart conflict
-            _conflictPanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = new Padding(0, 8, 0, 0) };
-            _conflictLabel = Lbl(Strings.HydraAutostartWarning, wrap: 580);
-            _conflictLabel.ForeColor = _theme.Warn;
-            _disableHydra = Btn(Strings.DisableHydraAutostart, (s, e) => DisableHydraAutostart());
-            _conflictPanel.Controls.Add(_conflictLabel);
-            _conflictPanel.Controls.Add(_disableHydra);
-            Add(root, _conflictPanel);
+            _conflict = new InfoBar(Strings.HydraAutostartTitle, Strings.HydraAutostartText,
+                new FluentButton(Strings.DisableHydraAutostart, ButtonKind.Standard, (s, e) => DisableHydraAutostart()))
+            { Margin = t.S(0, 0, 0, 12), Visible = false };
 
-            Add(root, Lbl(Strings.HydraTip, muted: true, wrap: 580));
+            // What would happen now
+            _test = new FluentButton(Strings.TestNow, ButtonKind.Standard, (s, e) => TestNow());
+            _statusCard = new StatusCard(_test) { Margin = t.S(0, 0, 0, 6) };
 
-            // Start with Windows
-            var startup = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = new Padding(0, 8, 0, 0) };
-            _startup = new CheckBox { Text = Strings.StartWithWindows, AutoSize = true };
+            // Displays
+            var displaysHeader = new SectionHeader(Strings.DisplaysHeader, Strings.DisplaysHint) { Margin = t.S(0, 14, 0, 8) };
+            _displays = new Card();
+            _identicalHint = new Note("ⓘ " + Strings.IdenticalDisplays) { Margin = t.S(0, 8, 0, 0), Visible = false };
+
+            // Rule
+            var ruleHeader = new SectionHeader(Strings.RuleGroup) { Margin = t.S(0, 20, 0, 8) };
+            var rules = new Card();
+            _rulePrimary = Option(Strings.RulePrimary, Strings.RulePrimaryTip);
+            _ruleAny = Option(Strings.RuleAny, Strings.RuleAnyTip);
+            _ruleOnly = Option(Strings.RuleOnly, Strings.RuleOnlyTip);
+            rules.Controls.AddRange(new Control[] { _rulePrimary, _ruleAny, _ruleOnly });
+
+            // Behavior
+            var behaviorHeader = new SectionHeader(Strings.BehaviorHeader) { Margin = t.S(0, 20, 0, 8) };
+            var behavior = new Card();
+            _desktopMode = new ChoicePicker(t.S(230));
+            _desktopMode.SetItems(Strings.DesktopTray, Strings.DesktopTaskbar, Strings.DesktopNone);
+            _desktopMode.SelectedIndexChanged += (s, e) => OnChanged();
+            _wait = new NumberStepper { Minimum = 0, Maximum = 60, Unit = Strings.Seconds, AccessibleName = Strings.WaitLabel };
+            _wait.ValueChanged += (s, e) => OnChanged();
+            _startup = new ToggleSwitch { AccessibleName = Strings.StartWithWindows };
             _startup.CheckedChanged += (s, e) => OnChanged();
-            _startupHint = Lbl("", muted: true, wrap: 580);
-            startup.Controls.Add(_startup);
-            startup.Controls.Add(_startupHint);
-            Add(root, startup);
+            _desktopMode.AccessibleName = Strings.DesktopModeLabel;
+            _startupRow = new SettingRow(Strings.StartWithWindows, Strings.StartupHint, _startup);
+            _hydraRow = new SettingRow(Strings.HydraLabel, "", new FluentButton(Strings.Browse, ButtonKind.Standard, (s, e) => BrowseHydra())) { PathEllipsis = true };
+            behavior.Controls.AddRange(new Control[]
+            {
+                new SettingRow(Strings.DesktopModeLabel, Strings.DesktopModeHint, _desktopMode),
+                new SettingRow(Strings.WaitLabel, Strings.WaitHint, _wait),
+                _startupRow,
+                _hydraRow,
+            });
+            var hydraTip = new Note(Strings.HydraTip) { Margin = t.S(0, 8, 0, 0) };
 
-            // Live preview
-            var preview = Row(2);
-            preview.Margin = new Padding(0, 10, 0, 0);
-            _preview = Lbl("", bold: true, wrap: 450);
-            _test = Btn(Strings.TestNow, (s, e) => TestNow());
-            preview.Controls.Add(_preview, 0, 0);
-            preview.Controls.Add(_test, 1, 0);
-            Add(root, preview);
+            _stack.Controls.AddRange(new Control[]
+            {
+                _conflict, _statusCard,
+                displaysHeader, _displays, _identicalHint,
+                ruleHeader, rules,
+                behaviorHeader, behavior, hydraTip,
+            });
+            _scroll.Controls.Add(_stack);
 
-            // Bottom bar
-            var bottom = Row(4, fillColumn: 1);
-            bottom.Margin = new Padding(0, 12, 0, 0);
-            _status = Lbl("", muted: true);
-            _save = Btn(Strings.Save, (s, e) => Save());
-            bottom.Controls.Add(Btn(Strings.OpenLog, (s, e) => OpenLog()), 0, 0);
-            bottom.Controls.Add(_status, 1, 0);
-            bottom.Controls.Add(Btn(Strings.Uninstall, (s, e) => DoUninstall()), 2, 0);
-            bottom.Controls.Add(_save, 3, 0);
-            Add(root, bottom);
-
-            Controls.Add(root);
+            Controls.Add(_scroll);
+            Controls.Add(footer);
             AcceptButton = _save;
             ResumeLayout(false);
             PerformLayout();
         }
 
-        private static TableLayoutPanel Row(int columns, int fillColumn = 0)
+        private OptionRow Option(string title, string description)
         {
-            var t = new TableLayoutPanel { ColumnCount = columns, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0) };
-            for (int i = 0; i < columns; i++)
-                t.ColumnStyles.Add(i == fillColumn ? new ColumnStyle(SizeType.Percent, 100) : new ColumnStyle(SizeType.AutoSize));
-            return t;
-        }
-
-        private static void Add(TableLayoutPanel root, Control c, SizeType size = SizeType.AutoSize, float height = 0)
-        {
-            root.RowStyles.Add(new RowStyle(size, height));
-            root.Controls.Add(c, 0, root.RowCount++);
-        }
-
-        private Label Lbl(string text, bool bold = false, bool muted = false, int wrap = 0)
-        {
-            var l = new Label { Text = text, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 4, 8, 4) };
-            if (bold) l.Font = new Font(Font, FontStyle.Bold);
-            if (muted) l.ForeColor = _theme.Muted;
-            if (wrap > 0) l.MaximumSize = new Size(wrap, 0);
-            return l;
-        }
-
-        private static Button Btn(string text, EventHandler click)
-        {
-            var b = new Button { Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 2, 8, 2), Anchor = AnchorStyles.Right };
-            b.Click += click;
-            return b;
-        }
-
-        private RadioButton Radio(string text, string tip)
-        {
-            var r = new RadioButton { Text = text, AutoSize = true, Margin = new Padding(12, 2, 0, 2) };
+            var r = new OptionRow(title, description);
             r.CheckedChanged += (s, e) => { if (r.Checked) OnChanged(); };
-            _tips.SetToolTip(r, tip);
             return r;
         }
 
-        /// <summary>The native list header cannot be recolored, so in dark mode the list is drawn here.</summary>
-        private void EnableDarkHeader(ListView list)
+        /// <summary>Bottom bar: a slightly different surface with a line on top.</summary>
+        private sealed class FooterPanel : Panel
         {
-            list.OwnerDraw = true;
-            list.DrawColumnHeader += (s, e) =>
+            public FooterPanel()
             {
-                using (var back = new SolidBrush(_theme.Back))
-                using (var border = new Pen(_theme.Border))
-                {
-                    e.Graphics.FillRectangle(back, e.Bounds);
-                    e.Graphics.DrawLine(border, e.Bounds.Right - 1, e.Bounds.Top + 4, e.Bounds.Right - 1, e.Bounds.Bottom - 4);
-                    e.Graphics.DrawLine(border, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
-                }
-                var r = e.Bounds;
-                r.Inflate(-6, 0);
-                TextRenderer.DrawText(e.Graphics, e.Header.Text, list.Font, r, _theme.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-            };
-            list.DrawItem += (s, e) => { /* drawn per sub-item below */ };
-            list.DrawSubItem += (s, e) =>
-            {
-                var bounds = e.Bounds;
-                if (e.ColumnIndex == 0) bounds.Width = list.Columns[0].Width; // sub-item 0 reports the whole row
-                bool selected = e.Item.Selected;
-                using (var back = new SolidBrush(selected ? SystemColors.Highlight : _theme.Surface))
-                    e.Graphics.FillRectangle(back, bounds);
+                SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+                BackColor = Theme.Current.Footer;
+            }
 
-                if (e.ColumnIndex == 0)
-                {
-                    var state = e.Item.Checked ? CheckBoxState.CheckedNormal : CheckBoxState.UncheckedNormal;
-                    var glyph = CheckBoxRenderer.GetGlyphSize(e.Graphics, state);
-                    CheckBoxRenderer.DrawCheckBox(e.Graphics, new Point(bounds.Left + 4, bounds.Top + (bounds.Height - glyph.Height) / 2), state);
-                    bounds = new Rectangle(bounds.Left + glyph.Width + 8, bounds.Top, bounds.Width - glyph.Width - 8, bounds.Height);
-                }
-                else
-                {
-                    bounds.Inflate(-6, 0);
-                }
-                var color = selected ? SystemColors.HighlightText : e.Item.ForeColor;
-                TextRenderer.DrawText(e.Graphics, e.SubItem.Text, list.Font, bounds, color, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            };
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                base.OnPaint(e);
+                using (var pen = new Pen(Theme.Current.FooterBorder))
+                    e.Graphics.DrawLine(pen, 0, 0, Width, 0);
+            }
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -281,10 +192,14 @@ namespace HDL.UI
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            _theme.ApplyScrollbars(_list);
-            // Column widths are in pixels and are not scaled with the form.
-            float scale = DeviceDpi / 96f;
-            foreach (ColumnHeader c in _list.Columns) c.Width = (int)(c.Width * scale);
+            _theme.ApplyScrollbars(_scroll);
+            _stack.PerformLayout();
+            // Open tall enough for everything, as long as it fits the screen; past that, it scrolls.
+            int footer = ClientSize.Height - _scroll.Height;
+            int wanted = _stack.HeightForWidth(_scroll.ClientSize.Width) + footer;
+            int max = Screen.FromControl(this).WorkingArea.Height - (Height - ClientSize.Height) - _theme.S(40);
+            ClientSize = new Size(ClientSize.Width, Math.Max(MinimumSize.Height - (Height - ClientSize.Height), Math.Min(wanted, max)));
+            CenterToScreen();
         }
 
         protected override void WndProc(ref Message m)
@@ -328,7 +243,7 @@ namespace HDL.UI
         {
             _config.Rule = _ruleAny.Checked ? Rule.AnyBigPictureActive : _ruleOnly.Checked ? Rule.OnlyBigPictureActive : Rule.PrimaryIsBigPicture;
             _config.DesktopMode = (DesktopMode)Math.Max(0, _desktopMode.SelectedIndex);
-            _config.Timing.DetectTimeoutMs = (int)_wait.Value * 1000;
+            _config.Timing.DetectTimeoutMs = _wait.Value * 1000;
         }
 
         private void OnChanged()
@@ -342,10 +257,7 @@ namespace HDL.UI
         private void SetDirty(bool dirty)
         {
             _dirty = dirty;
-            _regularFont = _regularFont ?? _save.Font;
-            _boldFont = _boldFont ?? new Font(_regularFont, FontStyle.Bold);
-            _save.Font = dirty ? _boldFont : _regularFont;
-            if (dirty) _status.Text = "";
+            if (dirty) _status.Text = Strings.Unsaved;
         }
 
         private void RefreshDisplays()
@@ -375,92 +287,100 @@ namespace HDL.UI
             }
 
             _identicalHint.Visible = _active.GroupBy(d => d.HardwareId).Any(g => g.Count() > 1);
-            PopulateList();
+            PopulateDisplays();
         }
 
-        private void PopulateList()
+        private void PopulateDisplays()
         {
             _loading = true;
-            _list.BeginUpdate();
-            _list.Items.Clear();
+            _displays.SuspendLayout();
+            var old = _displays.Controls.Cast<Control>().ToList();
+            _displays.Controls.Clear();
+            foreach (var c in old) c.Dispose();
 
             var shown = new HashSet<SavedDisplay>();
             foreach (var d in _active.OrderByDescending(x => x.IsPrimary))
             {
                 var saved = RuleEngine.FindSaved(_config.Displays, d);
                 if (saved == null || !shown.Add(saved)) continue;
-                AddItem(saved, d.FriendlyName, Strings.Connector(d.Connector), d.Resolution, d.IsPrimary ? Strings.StatusPrimary : "", connected: true);
+                AddDisplay(saved, d.FriendlyName, Presenter.DisplayMeta(d.Connector, d.Width, d.Height, connected: true), d.IsPrimary, connected: true);
             }
-            foreach (var saved in _config.Displays.Where(s => !shown.Contains(s)))
-                AddItem(saved, saved.FriendlyName ?? saved.HardwareId, Strings.Connector(saved.Connector), "", Strings.StatusDisconnected, connected: false);
+            foreach (var saved in _config.Displays.Where(s => !shown.Contains(s)).ToList())
+                AddDisplay(saved, saved.FriendlyName ?? saved.HardwareId, Presenter.DisplayMeta(saved.Connector, 0, 0, connected: false), primary: false, connected: false);
 
-            _list.EndUpdate();
+            if (_displays.Controls.Count == 0)
+                _displays.Controls.Add(new Note(Strings.NoDisplays) { Padding = _theme.S(16, 14, 16, 14) });
+
+            _displays.ResumeLayout();
+            _displays.PerformLayout();
             _loading = false;
-            _forget.Enabled = SelectedDisconnected() != null;
             UpdatePreview();
         }
 
-        private void AddItem(SavedDisplay saved, string name, string connector, string resolution, string status, bool connected)
+        private void AddDisplay(SavedDisplay saved, string name, string meta, bool primary, bool connected)
         {
-            var item = new ListViewItem(new[] { name, connector, resolution, status })
+            var row = new DisplayRow(name, meta, primary ? Strings.StatusPrimary : null, dimmed: !connected, forgetText: connected ? null : Strings.Forget)
             {
                 Tag = saved,
                 Checked = saved.BigPicture,
-                ToolTipText = saved.HardwareId,
-                UseItemStyleForSubItems = true,
             };
-            if (!connected) item.ForeColor = _theme.Muted;
-            _list.Items.Add(item);
+            row.CheckedChanged += (s, e) =>
+            {
+                if (_loading) return;
+                saved.BigPicture = row.Checked;
+                SetDirty(true);
+                UpdatePreview();
+            };
+            row.ForgetClicked += (s, e) => Forget(saved);
+            _tips.SetToolTip(row, saved.HardwareId);
+            if (row.ForgetButton != null) _tips.SetToolTip(row.ForgetButton, Strings.ForgetTip);
+            _displays.Controls.Add(row);
         }
 
-        private void OnItemChecked(object sender, ItemCheckedEventArgs e)
+        private void Forget(SavedDisplay saved)
         {
-            if (_loading || !(e.Item.Tag is SavedDisplay saved)) return;
-            saved.BigPicture = e.Item.Checked;
-            SetDirty(true);
-            UpdatePreview();
-        }
-
-        private SavedDisplay SelectedDisconnected()
-        {
-            if (_list.SelectedItems.Count == 0) return null;
-            var item = _list.SelectedItems[0];
-            return item.SubItems[3].Text == Strings.StatusDisconnected ? item.Tag as SavedDisplay : null;
-        }
-
-        private void ForgetSelected()
-        {
-            var saved = SelectedDisconnected();
-            if (saved == null) return;
             _config.Displays.Remove(saved);
             SetDirty(true);
-            PopulateList();
+            // The row being removed holds the focus; hand it to the list before it goes.
+            BeginInvoke((Action)(() =>
+            {
+                PopulateDisplays();
+                var first = _displays.Controls.OfType<DisplayRow>().FirstOrDefault();
+                (first ?? (Control)_save).Focus();
+            }));
         }
 
         private void UpdatePreview()
         {
             var d = RuleEngine.Decide(_active, _config);
-            bool bp = d.Mode == Mode.BigPicture;
-            _preview.Text = $"{Strings.PreviewPrefix} {(bp ? Strings.ModeBigPicture : Strings.ModeDesktop)} — {d.Reason}";
-            _preview.ForeColor = bp ? _theme.Good : _theme.Fore;
+            var (kicker, value) = Presenter.Status(d.Mode, _config.DesktopMode);
+            _statusCard.SetStatus(kicker, value, d.Reason, positive: d.Mode == Mode.BigPicture);
+            _tips.SetToolTip(_statusCard, d.Reason);
         }
 
         private void ShowHydraPath()
-            => _hydraPath.Text = string.IsNullOrEmpty(_config.HydraPath) || !File.Exists(_config.HydraPath) ? Strings.HydraNotFound : _config.HydraPath;
+        {
+            bool found = !string.IsNullOrEmpty(_config.HydraPath) && File.Exists(_config.HydraPath);
+            _hydraRow.Description = found ? _config.HydraPath : Strings.HydraNotFound;
+            _hydraRow.PathEllipsis = found;
+            _hydraRow.DescriptionColor = found ? _theme.Muted : _theme.Warn;
+            _tips.SetToolTip(_hydraRow, found ? _config.HydraPath : null);
+        }
 
         private void UpdateHydraAutostartWarning()
         {
             RunEntry entry = null;
             try { entry = _registrar.FindHydraAutostart(); }
             catch (Exception ex) { Log.Warn("reading Run key: " + ex.Message); }
-            _conflictPanel.Visible = entry != null && entry.Enabled;
+            _conflict.Visible = entry != null && entry.Enabled;
         }
 
         private void UpdateStartupHint()
         {
             var entry = _registrar.GetHdlEntry();
-            _startupHint.Text = entry != null && !entry.Enabled ? Strings.DisabledInTaskManager : "";
-            _startupHint.Visible = _startupHint.Text.Length > 0;
+            bool disabled = entry != null && !entry.Enabled;
+            _startupRow.Description = disabled ? Strings.DisabledInTaskManager : Strings.StartupHint;
+            _startupRow.DescriptionColor = disabled ? _theme.Warn : _theme.Muted;
         }
 
         // ───────────────────────────── actions ─────────────────────────────
@@ -547,7 +467,9 @@ namespace HDL.UI
                 {
                     _test.Enabled = true;
                     _test.Text = Strings.TestNow;
-                    _status.Text = code == 0 ? "✓ " + (decision.Mode == Mode.BigPicture ? Strings.ModeBigPicture : Strings.ModeDesktop) : "exit " + code;
+                    _status.Text = code == 0
+                        ? string.Format(Strings.TestDone, decision.Mode == Mode.BigPicture ? Strings.ModeBigPicture : Strings.ModeDesktop)
+                        : string.Format(Strings.TestFailed, code);
                 }));
             });
         }

@@ -69,9 +69,10 @@ The result is logged as `focus=ok|fallback|failed`.
 
 | Decision | Why |
 |---|---|
-| .NET Framework 4.8 | Ships with Windows 10 1903+ and 11: a ~180 KB exe with nothing to install. .NET 8 self-contained is 60 MB+; Native AOT has no WinForms |
+| .NET Framework 4.8 | Ships with Windows 10 1903+ and 11: a ~220 KB exe with nothing to install. .NET 8 self-contained is 60 MB+; Native AOT has no WinForms |
 | No NuGet at runtime | `DataContractJsonSerializer` from the BCL; the only package is the build-time reference assemblies |
 | Run key, not Task Scheduler or a service | A service runs in session 0 and cannot show windows; a scheduled task is harder to set up without admin |
 | UI built in code, no `.Designer.cs` | Readable diffs, no designer dependency |
+| Owner-drawn controls in `UI/Controls` | `ListView`, `ComboBox` and `NumericUpDown` keep light parts in dark mode. The custom controls read `Theme.Current` and scale with `Theme.S`, so the forms use `AutoScaleMode.None` |
 | Texts in `Strings.cs`, not `.resx` | `.resx` translations ship as a satellite folder (`pt-BR\HDL.resources.dll`), breaking the single-file download |
 | System DPI awareness | Per-Monitor V2 in WinForms on .NET Framework needs an `HDL.exe.config` next to the exe |

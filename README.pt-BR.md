@@ -23,7 +23,7 @@
 
 Um PC ligado a uma TV e a um monitor precisa de coisas diferentes no login. Na TV, o [Hydra Launcher](https://github.com/hydralauncher/hydra) deve abrir em Big Picture, na frente, pronto para o controle. No monitor, deve ficar na bandeja. A opção "iniciar com o Windows" do próprio Hydra não distingue as duas situações.
 
-O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 180 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano. A janela de configuração está em português (Brasil) e inglês, com tema claro e escuro.
+O HDL roda uma vez no login, lê quais telas estão ativas, abre o Hydra no modo correspondente e fecha. Um executável de cerca de 220 KB. Sem privilégio de administrador, sem runtime para instalar, sem processo em segundo plano. A janela de configuração está em português (Brasil) e inglês, com tema claro e escuro.
 
 Projeto independente. Sem afiliação com a equipe do Hydra Launcher, nem endosso dela.
 
@@ -45,7 +45,7 @@ Requer Windows 10 (1903 ou mais novo) ou Windows 11, que já incluem o .NET Fram
 1. Baixe o `HDL-x.y.z-win-x64.zip` da [última release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest).
 2. Extraia e execute o `HDL.exe` da pasta `HDL-x.y.z-win-x64`. O SmartScreen avisa porque o executável não tem assinatura digital: **Mais informações → Executar assim mesmo**. Toda release é compilada a partir deste repositório pelo GitHub Actions e publicada com o SHA-256.
 3. Clique em **Instalar**. O HDL se copia para `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\`, cria um atalho no Menu Iniciar, liga **Iniciar com o Windows** e abre a janela de configuração. Os arquivos baixados podem ser apagados depois.
-4. Em **Telas conectadas agora**, marque a TV. Se ela estiver desligada, ligue-a com a janela aberta: a lista se atualiza e a TV fica salva a partir daí.
+4. Em **Telas**, marque a TV. Se ela estiver desligada, ligue-a com a janela aberta: a lista se atualiza e a TV fica salva a partir daí.
 5. Se o HDL avisar que o Hydra inicia sozinho, clique em **Desativar autostart do Hydra**. Nas configurações do Hydra, desligue as opções de iniciar com o sistema e de iniciar em Big Picture. As duas decisões passam a ser do HDL.
 6. Clique em **Salvar**.
 
@@ -77,9 +77,9 @@ A regra importa quando a TV e o monitor podem estar ligados ao mesmo tempo.
 
 | Regra | Big Picture quando | Indicada para |
 |---|---|---|
-| **Tela principal é marcada** (padrão) | a tela que o Windows escolheu como principal está marcada | TV e monitor conectados; a principal decide |
-| **Qualquer tela marcada ativa** | qualquer tela marcada está ligada | TV sozinha ou espelhada |
-| **Só telas marcadas ativas** | todas as telas ativas estão marcadas | Mais restritiva: sem Big Picture quando a TV é segunda tela |
+| **Quando uma TV marcada for a tela principal** (padrão) | a tela que o Windows escolheu como principal está marcada | TV e monitor conectados; a principal decide |
+| **Sempre que uma TV marcada estiver ligada** | qualquer tela marcada está ligada | TV sozinha ou espelhada |
+| **Só quando todas as telas ligadas forem marcadas** | todas as telas ativas estão marcadas | Mais restritiva: sem Big Picture quando a TV é segunda tela |
 
 No monitor, o Hydra abre:
 
@@ -164,7 +164,7 @@ O log registra uma linha por boot com a decisão e o motivo:
 | Na TV, o HDL escolheu área de trabalho | A TV apareceu depois do limite de tempo. Confira o `waited=` no log e aumente **Esperar a TV** ou `initialDelayMs`. |
 | O Big Picture abre atrás de outras janelas | Confira o `focus=` no log. Mantenha o `focusRetry` ligado ou atrase o app de inicialização que pega o foco. |
 | Duas telas idênticas | Elas têm o mesmo ID de hardware, então o HDL as diferencia pela porta. Marque de novo depois de trocar os cabos. |
-| `exit=3` no log | O Hydra não foi encontrado. Selecione o `Hydra.exe` em **Procurar…**. Sempre necessário no Hydra portátil. |
+| `exit=3` no log | O Hydra não foi encontrado. Selecione o `Hydra.exe` em **Alterar…**. Sempre necessário no Hydra portátil. |
 
 ## Compilação
 

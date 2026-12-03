@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using HDL.Core;
+using HDL.UI.Controls;
 
 namespace HDL.UI
 {
@@ -14,9 +15,9 @@ namespace HDL.UI
     /// </summary>
     internal sealed class InstallForm : Form
     {
-        private readonly Theme _theme = Theme.Detect();
+        private readonly Theme _theme = Theme.Current;
         private readonly bool _update = File.Exists(AppPaths.InstalledExe);
-        private Button _install;
+        private FluentButton _install;
 
         public InstallForm()
         {
@@ -27,9 +28,10 @@ namespace HDL.UI
         private void BuildLayout()
         {
             SuspendLayout();
-            Font = SystemFonts.MessageBoxFont;
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
+            var t = _theme;
+            // Sizes are scaled by hand (Theme.S) and fonts are in points, so WinForms must not scale again.
+            AutoScaleMode = AutoScaleMode.None;
+            Font = t.Fonts.Body;
             Text = Strings.AppTitle + " " + Program.Version;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { /* default icon */ }
             StartPosition = FormStartPosition.CenterScreen;
@@ -39,22 +41,20 @@ namespace HDL.UI
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
 
-            var root = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Padding = new Padding(20, 18, 20, 14) };
+            var root = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Padding = t.S(24, 22, 24, 18), BackColor = Color.Transparent };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-            var picture = new PictureBox { Size = new Size(48, 48), SizeMode = PictureBoxSizeMode.Zoom, Margin = new Padding(0, 2, 16, 0) };
-            try { picture.Image = new Icon(Icon, 48, 48).ToBitmap(); } catch { /* no image */ }
+            var picture = new PictureBox { Size = new Size(t.S(48), t.S(48)), SizeMode = PictureBoxSizeMode.Zoom, Margin = t.S(0, 2, 18, 0), BackColor = Color.Transparent };
+            try { picture.Image = new Icon(Icon, t.S(48), t.S(48)).ToBitmap(); } catch { /* no image */ }
             root.Controls.Add(picture, 0, 0);
             root.SetRowSpan(picture, 3);
 
-            var title = new Label { Text = Strings.AppTitle, AutoSize = true, Margin = new Padding(0, 0, 0, 6) };
-            title.Font = new Font(Font.FontFamily, Font.Size * 1.5f, FontStyle.Bold);
+            var title = new Label { Text = Strings.AppTitle, AutoSize = true, Margin = t.S(0, 0, 0, 8), Font = t.Fonts.Hero, ForeColor = t.Fore };
             root.Controls.Add(title, 1, 0);
 
-            root.Controls.Add(Lbl(Strings.InstallIntro), 1, 1);
-            var where = Lbl(string.Format(_update ? Strings.InstallUpdateNote : Strings.InstallNote, AppPaths.InstallDir));
-            where.ForeColor = _theme.Muted;
+            root.Controls.Add(Lbl(Strings.InstallIntro, t.Fore, t.Fonts.Body), 1, 1);
+            var where = Lbl(string.Format(_update ? Strings.InstallUpdateNote : Strings.InstallNote, AppPaths.InstallDir), t.Muted, t.Fonts.Small);
             root.Controls.Add(where, 1, 2);
 
             var buttons = new FlowLayoutPanel
@@ -63,11 +63,11 @@ namespace HDL.UI
                 AutoSize = true,
                 Dock = DockStyle.Fill,
                 WrapContents = false,
-                Margin = new Padding(0, 16, 0, 0),
+                Margin = t.S(0, 18, 0, 0),
+                BackColor = Color.Transparent,
             };
-            var cancel = Btn(Strings.Cancel, (s, e) => Close());
-            _install = Btn(_update ? Strings.Update : Strings.Install, (s, e) => DoInstall());
-            _install.Font = new Font(Font, FontStyle.Bold);
+            var cancel = new FluentButton(Strings.Cancel, ButtonKind.Standard, (s, e) => Close()) { Margin = new Padding(t.S(8), 0, 0, 0) };
+            _install = new FluentButton(_update ? Strings.Update : Strings.Install, ButtonKind.Accent, (s, e) => DoInstall()) { Margin = new Padding(t.S(8), 0, 0, 0) };
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(_install);
             root.Controls.Add(buttons, 0, 3);
@@ -80,15 +80,8 @@ namespace HDL.UI
             PerformLayout();
         }
 
-        private static Label Lbl(string text)
-            => new Label { Text = text, AutoSize = true, MaximumSize = new Size(380, 0), Margin = new Padding(0, 0, 0, 8) };
-
-        private static Button Btn(string text, EventHandler click)
-        {
-            var b = new Button { Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(12, 3, 12, 3), Margin = new Padding(8, 0, 0, 0) };
-            b.Click += click;
-            return b;
-        }
+        private Label Lbl(string text, Color color, Font font)
+            => new Label { Text = text, AutoSize = true, MaximumSize = new Size(_theme.S(400), 0), Margin = _theme.S(0, 0, 0, 10), ForeColor = color, Font = font };
 
         protected override void OnHandleCreated(EventArgs e)
         {

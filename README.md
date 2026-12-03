@@ -23,7 +23,7 @@
 
 A PC connected to both a TV and a monitor needs different things at logon. On the TV, [Hydra Launcher](https://github.com/hydralauncher/hydra) should open in Big Picture, in front, ready for the controller. On the monitor, it should stay in the tray. Hydra's own "start with Windows" option cannot tell the two apart.
 
-HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 180 KB. No admin rights, no runtime to install, no background process. The settings window is in English and Portuguese (Brasil), with light and dark themes.
+HDL runs once at logon, reads which displays are active, launches Hydra in the matching mode and exits. One executable of about 220 KB. No admin rights, no runtime to install, no background process. The settings window is in English and Portuguese (Brasil), with light and dark themes.
 
 Independent project. Not affiliated with or endorsed by the Hydra Launcher team.
 
@@ -45,7 +45,7 @@ Requires Windows 10 (1903 or later) or Windows 11, which already include .NET Fr
 1. Download `HDL-x.y.z-win-x64.zip` from the [latest release](https://github.com/Enzf4/HydraDisplayLauncher/releases/latest).
 2. Extract it and run `HDL.exe` from the `HDL-x.y.z-win-x64` folder. SmartScreen warns because the executable is not code-signed: **More info → Run anyway**. Every release is built from this repository by GitHub Actions and published with its SHA-256.
 3. Click **Install**. HDL copies itself to `%LOCALAPPDATA%\Programs\HydraDisplayLauncher\`, adds a Start Menu shortcut, enables **Start with Windows** and opens the settings window. The downloaded files can be deleted afterwards.
-4. Under **Connected displays**, check the TV. If it is off, turn it on while the window is open: the list refreshes, and the TV is remembered from then on.
+4. Under **Displays**, check the TV. If it is off, turn it on while the window is open: the list refreshes, and the TV is remembered from then on.
 5. If HDL reports that Hydra starts by itself, click **Disable Hydra autostart**. In Hydra's settings, turn off both starting with the system and starting in Big Picture. HDL makes both decisions now.
 6. Click **Save**.
 
@@ -77,9 +77,9 @@ The rule matters when the TV and the monitor can be on at the same time.
 
 | Rule | Big Picture when | Use it for |
 |---|---|---|
-| **Primary display is checked** (default) | the display Windows chose as primary is checked | TV and monitor both connected; the primary decides |
-| **Any checked display is active** | any checked display is on | TV alone, or mirrored |
-| **Only checked displays are active** | every active display is checked | Strictest: no Big Picture when the TV is a second screen |
+| **When a checked TV is the primary display** (default) | the display Windows chose as primary is checked | TV and monitor both connected; the primary decides |
+| **Whenever a checked TV is on** | any checked display is on | TV alone, or mirrored |
+| **Only when every active display is checked** | every active display is checked | Strictest: no Big Picture when the TV is a second screen |
 
 On the monitor, Hydra opens:
 
@@ -164,7 +164,7 @@ The log records one line per boot with the decision and the reason:
 | On the TV, HDL chose Desktop | The TV came up after the timeout. Check `waited=` in the log and raise **Wait for the TV** or `initialDelayMs`. |
 | Big Picture opens behind other windows | Check `focus=` in the log. Keep `focusRetry` on, or delay the startup app that takes the focus. |
 | Two identical displays | They share a hardware ID, so HDL tells them apart by port. Check them again after changing cables. |
-| `exit=3` in the log | Hydra was not found. Select `Hydra.exe` with **Browse…**. Always required for portable Hydra. |
+| `exit=3` in the log | Hydra was not found. Select `Hydra.exe` with **Change…**. Always required for portable Hydra. |
 
 ## Building
 
